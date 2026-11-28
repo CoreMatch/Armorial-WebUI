@@ -11,7 +11,8 @@
     "edit": "Edit",
     "add": "Add",
     "manage": "Manage",
-    "close": "Close"
+    "close": "Close",
+    "unavailable": "This option is temporarily unavailable"
   },
   "navbar": {
     "login": "Login",
@@ -107,6 +108,7 @@
     "captchaPlaceholder": "Enter the 4-digit captcha",
     "submit": "Register",
     "refreshCaptcha": "Refresh captcha",
+    "orContinueWith": "or continue with",
     "successRedirecting": "Login successful, redirecting...",
     "errors": {
       "invalidEmail": "Please enter a valid email address",

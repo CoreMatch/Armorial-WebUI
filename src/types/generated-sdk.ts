@@ -13,6 +13,7 @@ export interface SdkManifestEntry {
   menu?: { label: string; path: string }[];
   dashboard?: { label: string; path: string }[];
   profileCards?: { title: string; module: string; priority?: number }[];
+  contributions?: SdkContributionEntry[];
   runScripts: boolean;
   sha256: string;
 }
@@ -45,4 +46,23 @@ export interface SdkProfileCardItem {
   priority?: number;
   loadOrder: number; // SDK handler 当前聚合顺序，供稳定排序
   element: ReactNode; // 懒加载的卡片内容组件
+}
+
+export interface SdkContributionEntry {
+  id: string;
+  surface: string;
+  module: string;
+  label?: string;
+  priority?: number;
+}
+
+export interface SdkContributionItem {
+  key: string;
+  service: string;
+  id: string;
+  surface: string;
+  label?: string;
+  priority?: number;
+  loadOrder: number;
+  element: ReactNode;
 }

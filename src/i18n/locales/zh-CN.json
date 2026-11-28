@@ -11,7 +11,8 @@
     "edit": "编辑",
     "add": "添加",
     "manage": "管理",
-    "close": "关闭"
+    "close": "关闭",
+    "unavailable": "该选项暂时不可用"
   },
   "navbar": {
     "login": "登录",
@@ -107,6 +108,7 @@
     "captchaPlaceholder": "请输入 4 位验证码",
     "submit": "注册",
     "refreshCaptcha": "刷新验证码",
+    "orContinueWith": "或使用以下方式",
     "successRedirecting": "登录成功，正在跳转…",
     "errors": {
       "invalidEmail": "请输入有效的邮箱地址",

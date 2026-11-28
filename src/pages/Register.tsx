@@ -10,6 +10,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Captcha, { type CaptchaRef } from '../components/Captcha';
+import SdkContributions from '../components/SdkContributions';
 import { validateEmail } from '../utils/email';
 import { register } from '../api/register';
 import { getLoginTicket } from '../api/auth';
@@ -182,7 +183,12 @@ export default function Register() {
       {success ? (
         <Alert severity="success">{t('register.successRedirecting')}</Alert>
       ) : (
-        <form onSubmit={handleSubmit}>
+        <>
+          <SdkContributions
+            surface="register.providers"
+            dividerLabel={t('register.orContinueWith')}
+          />
+          <form onSubmit={handleSubmit}>
           <TextField
             label={t('register.emailLabel')}
             type="email"
@@ -260,7 +266,8 @@ export default function Register() {
           >
             {t('register.refreshCaptcha')}
           </Button>
-        </form>
+          </form>
+        </>
       )}
     </Box>
   );
