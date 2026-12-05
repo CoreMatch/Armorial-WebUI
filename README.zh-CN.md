@@ -21,7 +21,7 @@ Armorial WebUI 是使用 React/MUI 构建的账号门户，面向自托管 Armor
 
 - [在线门户](https://ha.mcnb.dev/) — 公共 Armorial 账号体验
 - [Armorial Wiki](https://wiki.mcnb.dev/) — 生态文档
-- [Armorial API Contracts](https://github.com/CoreMatch/HA-Contract) — 生态 API 契约
+- [Armorial API Contracts](https://github.com/CoreMatch/MC-Contract) — 生态 API 契约
 
 ## 范围
 
@@ -29,4 +29,4 @@ Armorial WebUI 是使用 React/MUI 构建的账号门户，面向自托管 Armor
 
 ## 许可证与来源
 
-[AGPL-3.0](LICENSE)。来源：[CoreMatch/HRPAuth-WebUI](https://github.com/CoreMatch/HRPAuth-WebUI)。
+[AGPL-3.0](LICENSE)。来源：[CoreMatch/Armorial-WebUI](https://github.com/CoreMatch/Armorial-WebUI)。

@@ -21,7 +21,7 @@ It brings login, account security, and skin management together with Armorial ec
 
 - [Live portal](https://ha.mcnb.dev/) — public Armorial account experience
 - [Armorial Wiki](https://wiki.mcnb.dev/) — ecosystem documentation
-- [Armorial API Contracts](https://github.com/CoreMatch/HA-Contract) — ecosystem API contracts
+- [Armorial API Contracts](https://github.com/CoreMatch/MC-Contract) — ecosystem API contracts
 
 ## Scope
 
@@ -29,4 +29,4 @@ This repository is the frontend, not a standalone authentication backend.
 
 ## License & provenance
 
-[AGPL-3.0](LICENSE). Source: [CoreMatch/HRPAuth-WebUI](https://github.com/CoreMatch/HRPAuth-WebUI).
+[AGPL-3.0](LICENSE). Source: [CoreMatch/Armorial-WebUI](https://github.com/CoreMatch/Armorial-WebUI).

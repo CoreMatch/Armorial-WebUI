@@ -6,7 +6,7 @@
 
 Whether service pages reach the browser at runtime (the app fetches a service's
 JS bundle and mounts it) or at build time determines who vouches for the code
-users execute. The ecosystem contract settles this: HA-Contract
+users execute. The ecosystem contract settles this: MC-Contract
 `docs/dev/HRPAuth/sdk-package.md` defines a compile-time aggregation model in
 which HRPAuth is the single trusted broker — satellite services upload SDK
 packages to HRPAuth, HRPAuth validates every package before acceptance, the SDK
@@ -30,7 +30,7 @@ validation.
   rebuild.
 - The DashboardDebug page only inspects a single `/user` (logged-in) or
   `/status` (anonymous) request/response pair
-  (`src/pages/DashboardDebug.tsx:L41-L70 fp=6a06a898 ~ const base = BackendUrl;`); it does not load SDKs.
+  (`src/pages/DashboardDebug.tsx:L45-L74 fp=5beb6146 ~ const base = BackendUrl;`); it does not load SDKs.
 - Page availability is coupled to the build/publish cadence: a service that
   uploads a new SDK package becomes visible only after the next SDKHandler build
   and redeployment of the static assets.
@@ -41,8 +41,8 @@ All paths relative to this repository unless noted.
 
 - No SDK discovery in the services API: `src/api/services.ts:L48-L110 fp=51e04e74 ~ **`
   (presence/route/relay wrappers only).
-- DashboardDebug's role: `src/pages/DashboardDebug.tsx:L41-L70 fp=6a06a898 ~ const base = BackendUrl;` (requests `/user`
+- DashboardDebug's role: `src/pages/DashboardDebug.tsx:L45-L74 fp=5beb6146 ~ const base = BackendUrl;` (requests `/user`
   or `/status` only).
-- Broker rationale and compile-time model: HA-Contract
-  `/home/lnb/Desktop/HA/hrpauth/HRPAuth/knowledge/0012-sdk-package-contract.md`, opening
+- Broker rationale and compile-time model: MC-Contract
+  `/home/lnb/Desktop/HA/hrpauth/Armorial-Core/knowledge/0012-sdk-package-contract.md`, opening
   paragraph and "Design Positioning" — checked in this pass.

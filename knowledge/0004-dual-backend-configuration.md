@@ -17,7 +17,7 @@ Configuration is a two-field contract `{ baseUrl, skinlibUrl }`
 - **Production**: `initBackendUrl()` (called from `src/main.tsx:L17-L17 fp=4a88cd29 ~ await initBackendUrl();`) fetches
   `/config.json` with `cache: 'no-cache'` (`src/utils/config.ts:L46-L90 fp=93dc58f6 ~ initBackendUrl + production load/all-or-nothing validation`).
   The file is the verbatim copy of `public/config.json` in the build output and
-  **can be edited after building without recompiling** (`README.md:L43-L52 fp=206b0faf ~ Edit `public/config.json`. **Both fields are req`).
+  **can be edited after building without recompiling** (`README.md:L43-L52 @ 456accf`).
 - **All-or-nothing validation**: both fields must be non-empty strings, otherwise
   the whole file is ignored and the app falls back to empty defaults
   (`DEFAULT_CONFIG`, `src/utils/config.ts:L18-L81 fp=7f40b52c ~ DEFAULT_CONFIG + all-or-nothing field validation`). There is no partial apply.
@@ -26,7 +26,7 @@ Configuration is a two-field contract `{ baseUrl, skinlibUrl }`
   `/skinlib-api/*` to `skinlibUrl` (with path rewrite) and everything non-static
   to `baseUrl`, both read from `config/backend-dev.json` at Vite startup
   (`vite.config.ts:L11-L94 fp=a00f6590 ~ BackendConfig interface + dev proxy for baseUrl/skinlibUrl`). A missing or malformed `backend-dev.json` makes
-  `npm run dev` fail to start (`README.md:L24-L39 fp=2dd82ce9 ~ Configure the dev backend proxy by editing config/backend-dev.json`).
+  `npm run dev` fail to start (`README.md:L24-L39 @ 456accf`).
 - URL values are sanitized (backticks/quotes stripped, trailing slash removed)
   before use (`src/utils/config.ts:L53-L55 fp=c8333b4f ~ 清洗 URL 中的非标准字符（如反引号），防止配置文件格式错误导致 URL 失效。`).
 - Extras: `getRelayUrl()`/`getRealBackendUrl()` ask the relay's `/status`
@@ -61,7 +61,7 @@ All paths relative to this repository unless noted.
 - Dev-mode values: `src/utils/config.ts:L46-L51 fp=9d183a48 ~ export async function initBackendUrl(): Promise<`.
 - Vite proxy wiring and `backend-dev.json` read at startup:
   `vite.config.ts:L11-L94 fp=a00f6590 ~ BackendConfig interface + dev proxy for baseUrl/skinlibUrl`.
-- Required-fields deployment guidance: `README.md:L24-L39 fp=2dd82ce9 ~ dev backend proxy required fields` (dev) and `README.md:L43-L52 fp=206b0faf ~ production config.json required fields`
+- Required-fields deployment guidance: `README.md:L24-L39 @ 456accf` (dev) and `README.md:L43-L52 @ 456accf`
   (production, "If either field is missing or empty, the configuration is ignored").
 - Checked-in production-pointing values: `public/config.json` (baseUrl
   `https://ha.mcnb.dev/`, skinlibUrl `https://skin.mcnb.dev/`);
