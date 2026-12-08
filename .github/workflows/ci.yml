@@ -1,37 +1,53 @@
-# Build gate for the HRPAuth WebUI frontend.
-#
-# Scope: install from the lockfile (npm ci, so CI builds exactly what
-# the lockfile pins) and run the production build (tsc -b && vite
-# build). Build failures surface in this job's own log. The existing
-# knowledge-anchors.yml keeps guarding knowledge/ anchors; there is
-# deliberately NO publish step here — npm publishing was abandoned
-# (see knowledge/0005).
-#
-# Node version: this repository has no .nvmrc and no "engines" field;
-# 22 matches the ecosystem's other Node CI (SamuelPortal,
-# MatchCoreArena-Client build/release) and satisfies Vite 7's
-# requirement (Node ^20.19.0 || >=22.12.0).
-name: ci
+name: Build Armorial WebUI
 
 on:
   push:
+    branches: ['104']
   pull_request:
+    branches: ['104']
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    name: Build (${{ matrix.os }}/${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: linux
+            arch: amd64
+            runner: ubuntu-24.04
+          - os: linux
+            arch: arm64
+            runner: ubuntu-24.04-arm
+          - os: windows
+            arch: amd64
+            runner: windows-2025
+          - os: windows
+            arch: arm64
+            runner: windows-11-arm
+          - os: darwin
+            arch: amd64
+            runner: macos-15-intel
+          - os: darwin
+            arch: arm64
+            runner: macos-26
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
-
-      - name: Install dependencies (lockfile-exact)
-        run: npm ci
-
-      - name: Build (tsc -b && vite build)
-        run: npm run build
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ github.event.repository.name }}-${{ matrix.os }}-${{ matrix.arch }}
+          path: dist/
+          if-no-files-found: error
