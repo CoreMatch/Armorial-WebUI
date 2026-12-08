@@ -2,9 +2,7 @@ name: Build Armorial WebUI
 
 on:
   push:
-    branches: ['104']
   pull_request:
-    branches: ['104']
   workflow_dispatch:
 
 permissions:
