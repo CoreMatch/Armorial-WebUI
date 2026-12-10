@@ -21,7 +21,7 @@ in this repository:
 | Glue file | Export | Mount point (host code) |
 |---|---|---|
 | `sdk-manifest.ts` | `sdkManifest` | metadata for the other generators |
-| `sdk-routes.tsx` | `sdkRouteElements` | `src/App.tsx:L51-L51 fp=4ba69e94 ~ {sdkRouteElements}` inside `<Routes>` |
+| `sdk-routes.tsx` | `sdkRouteElements` | `src/App.tsx:L53-L53 fp=4ba69e94 ~ {sdkRouteElements}` inside `<Routes>` |
 | `sdk-navbar.tsx` | `sdkNavbarItems` | `src/components/Navbar.tsx:L179-L179 fp=27ffd5e2 ~ {sdkNavbarItems.map((item) => (` |
 | `sdk-dashboard.tsx` | `sdkDashboardItems` | `src/pages/Dashboard.tsx:L46-L46 fp=7667225a ~ sdkDashboardItems.map((item) => ({` |
 | `sdk-profile-cards.tsx` | `sdkProfileCards` | `src/pages/Profile.tsx:L70-L70 fp=c1b5289f ~ [...sdkProfileCards].sort((a, b) => {` |
