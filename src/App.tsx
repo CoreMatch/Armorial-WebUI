@@ -4,6 +4,7 @@ import { Box, CircularProgress, Typography } from '@mui/material';
 import Layout from './components/Layout';
 import { sdkRouteElements } from './generated/sdk-routes';
 
+const BotBridge = lazy(() => import('./pages/BotBridge'));
 const Home = lazy(() => import('./pages/Home'));
 const Skinlib = lazy(() => import('./pages/Skinlib'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
@@ -40,6 +41,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Layout />}>
             <Route index element={<Home />} />
+            <Route path="botbridge" element={<BotBridge />} />
             <Route path="skinlib" element={<Skinlib />} />
             <Route path="dash" element={<Dashboard />} />
             <Route path="dashdebug" element={<DashboardDebug />} />

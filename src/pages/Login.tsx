@@ -401,7 +401,8 @@ export default function Login() {
   async function handleLoginSuccess(accessToken: string, refreshToken: string, uid: string, rememberMe: boolean) {
     await completeLogin(accessToken, refreshToken, uid, email, rememberMe);
     setSuccess(true);
-    setTimeout(() => navigate('/dash'), 700);
+    const botBridgeLink = /^#(?:whisper\.)?[A-Za-z0-9_-]{32}$/.test(location.hash);
+    setTimeout(() => navigate(botBridgeLink ? '/botbridge' + location.hash : '/dash'), 700);
   }
 
   const awaitingSecondFactor = Boolean(loginTicket) && (totpAvailable || webauthnAvailable || emailAvailable || recoveryKeyAvailable);

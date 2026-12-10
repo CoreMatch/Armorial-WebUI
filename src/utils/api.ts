@@ -84,7 +84,7 @@ async function tryRefreshToken(): Promise<string> {
 function redirectToLogin(): void {
   clearAuthCookies();
   if (window.location.pathname !== '/login') {
-    window.location.href = '/login';
+    window.location.href = '/login' + (window.location.pathname === '/botbridge' ? window.location.hash : '');
   }
 }
 
