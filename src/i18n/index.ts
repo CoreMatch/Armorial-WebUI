@@ -21,7 +21,6 @@ void i18n
       'zh-CN': { translation: zhCN },
       en: { translation: en },
     },
-    lng: 'en',
     fallbackLng: 'en',
     // 仅声明精确支持的语言代码。不要开启 nonExplicitSupportedLngs：
     // i18next v26 在 init 时会把 zh-CN 规范化为 zh 并按 supportedLngs 过滤，

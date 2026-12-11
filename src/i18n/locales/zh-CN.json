@@ -22,6 +22,7 @@
     "skinlib": "材质库",
     "logout": "退出登录",
     "language": "语言",
+    "languageSaveFailed": "无法保存账号语言，请重试。",
     "languageZh": "简体中文",
     "languageEn": "English",
     "tagline": "统一身份中枢"

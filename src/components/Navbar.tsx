@@ -8,20 +8,19 @@ import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
 import CheckroomOutlinedIcon from '@mui/icons-material/CheckroomOutlined';
 import LanguageSwitcher from './LanguageSwitcher';
 import { request } from '../utils/api';
-import { getAuthToken, getUserEmail, clearAuthCookies } from '../utils/cookie';
+import { getAuthToken, getUid, getUserEmail, clearAuthCookies } from '../utils/cookie';
 import { BackendUrl } from '../utils/config';
 import { sdkNavbarItems } from '../generated/sdk-navbar';
 
 export default function Navbar() {
   const { t } = useTranslation();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [account, setAccount] = useState<string | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
     const checkAuth = () => {
-      const token = getAuthToken();
-      setIsLoggedIn(!!token);
+      setAccount(getAuthToken() ? getUid() ?? getUserEmail() ?? 'signed-in' : null);
     };
 
     checkAuth();
@@ -45,7 +44,7 @@ export default function Navbar() {
       console.error('Logout API error:', error);
     } finally {
       clearAuthCookies();
-      setIsLoggedIn(false);
+      setAccount(null);
       handleMenuClose();
       navigate('/');
     }
@@ -116,9 +115,9 @@ export default function Navbar() {
         </Box>
 
         <Stack direction="row" spacing={1} alignItems="center" sx={{ flexShrink: 0 }}>
-          <LanguageSwitcher />
+          <LanguageSwitcher account={account} />
 
-          {isLoggedIn ? (
+          {account ? (
             <>
               <Button
                 variant="text"
