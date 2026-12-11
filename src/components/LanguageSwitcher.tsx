@@ -2,11 +2,11 @@ import { Alert, IconButton, Menu, MenuItem, Snackbar, Tooltip } from '@mui/mater
 import LanguageIcon from '@mui/icons-material/Language';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LANGUAGE_LABELS, SUPPORTED_LANGUAGES, type SupportedLanguage } from '../i18n';
+import i18n, { LANGUAGE_LABELS, SUPPORTED_LANGUAGES, type SupportedLanguage } from '../i18n';
 import { getAccountLocale, saveAccountLocale } from '../api/user';
 
 export default function LanguageSwitcher({ account }: { account: string | null }) {
-  const { i18n, t } = useTranslation();
+  const { t } = useTranslation();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [saving, setSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -22,7 +22,7 @@ export default function LanguageSwitcher({ account }: { account: string | null }
         && SUPPORTED_LANGUAGES.includes(locale)) void i18n.changeLanguage(locale);
     });
     return () => controller.abort();
-  }, [account, i18n]);
+  }, [account]);
 
   const current = (i18n.resolvedLanguage || i18n.language || 'zh-CN') as SupportedLanguage;
 
@@ -48,9 +48,11 @@ export default function LanguageSwitcher({ account }: { account: string | null }
   return (
     <>
       <Tooltip title={t('navbar.language')}>
-        <IconButton color="inherit" onClick={handleOpen} disabled={saving} sx={{ ml: 1 }}>
-          <LanguageIcon />
-        </IconButton>
+        <span>
+          <IconButton aria-label={t('navbar.language')} color="inherit" onClick={handleOpen} disabled={saving} sx={{ ml: 1 }}>
+            <LanguageIcon />
+          </IconButton>
+        </span>
       </Tooltip>
       <Menu
         anchorEl={anchorEl}
