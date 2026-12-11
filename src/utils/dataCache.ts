@@ -21,6 +21,7 @@ export interface UserData {
   uid?: number;
   mbe?: boolean;
   mojang_uuid?: string | null;
+  skin_sync?: boolean;
 }
 
 interface MojangProfile {
