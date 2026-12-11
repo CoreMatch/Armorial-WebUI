@@ -1,6 +1,6 @@
 {
-  "botBridge": {
-    "title": "BotBridge 指令面板",
+  "vicar": {
+    "title": "Vicar 指令面板",
     "bindingTitle": "绑定 QQ 与 Armorial",
     "whisperTitle": "向 Minecraft 玩家发悄悄话",
     "signIn": "登录 Armorial",
@@ -11,8 +11,8 @@
     "whisperInput": "悄悄话（最多 200 字）",
     "whisperPrivacy": "正文只会发给目标玩家。",
     "queued": "已排队发送给目标玩家。",
-    "expiredBinding": "请回 QQ 群发送 /bb 绑定 获取新链接。",
-    "expiredWhisper": "请回 QQ 群发送 /bb 私聊 玩家名 获取新链接。",
+    "expiredBinding": "请回 QQ 群发送 /vicar 绑定 获取新链接。",
+    "expiredWhisper": "请回 QQ 群发送 /vicar 私聊 玩家名 获取新链接。",
     "playerOffline": "目标玩家当前不在线。",
     "wrongAccount": "请登录你的 QQ 已绑定的 Armorial 账号。",
     "busy": "发送队列已满，请稍后再试。",

@@ -1,6 +1,6 @@
 {
-  "botBridge": {
-    "title": "BotBridge commands",
+  "vicar": {
+    "title": "Vicar commands",
     "bindingTitle": "Link QQ to Armorial",
     "whisperTitle": "Whisper to a Minecraft player",
     "signIn": "Sign in to Armorial",
@@ -11,8 +11,8 @@
     "whisperInput": "Whisper (200 characters max)",
     "whisperPrivacy": "Only the target player receives the message.",
     "queued": "Your whisper is queued for delivery.",
-    "expiredBinding": "Run /bb 绑定 in QQ to get a new link.",
-    "expiredWhisper": "Run /bb 私聊 followed by the player name in QQ to get a new link.",
+    "expiredBinding": "Run /vicar 绑定 in QQ to get a new link.",
+    "expiredWhisper": "Run /vicar 私聊 followed by the player name in QQ to get a new link.",
     "playerOffline": "The target player is offline.",
     "wrongAccount": "Sign in to the Armorial account currently linked to your QQ.",
     "busy": "The delivery queue is full. Try again in a moment.",

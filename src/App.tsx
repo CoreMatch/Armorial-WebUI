@@ -1,10 +1,10 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import { Box, CircularProgress, Typography } from '@mui/material';
 import Layout from './components/Layout';
 import { sdkRouteElements } from './generated/sdk-routes';
 
-const BotBridge = lazy(() => import('./pages/BotBridge'));
+const Vicar = lazy(() => import('./pages/Vicar'));
 const Home = lazy(() => import('./pages/Home'));
 const Skinlib = lazy(() => import('./pages/Skinlib'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
@@ -34,6 +34,11 @@ function LoadingFallback() {
   );
 }
 
+function LegacyVicarRedirect() {
+  const { search, hash } = useLocation();
+  return <Navigate to={{ pathname: '/vicar', search, hash }} replace />;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -41,7 +46,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Layout />}>
             <Route index element={<Home />} />
-            <Route path="botbridge" element={<BotBridge />} />
+            <Route path="vicar" element={<Vicar />} />
+            <Route path="botbridge" element={<LegacyVicarRedirect />} />
             <Route path="skinlib" element={<Skinlib />} />
             <Route path="dash" element={<Dashboard />} />
             <Route path="dashdebug" element={<DashboardDebug />} />
