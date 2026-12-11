@@ -18,6 +18,7 @@ import Profile from './Profile';
 import AccountSecurity from './AccountSecurity';
 import { sdkDashboardItems } from '../generated/sdk-dashboard';
 import { useTranslation } from 'react-i18next';
+import SdkContributions from '../components/SdkContributions';
 
 const drawerWidth = 240;
 
@@ -126,6 +127,9 @@ export default function PermanentDrawerLeft() {
             </React.Fragment>
           ))}
         </List>
+        <Box sx={{ pr: 1.5 }}>
+          <SdkContributions surface="dashboard.navigation" />
+        </Box>
       </Drawer>
       <Box
         component="main"
