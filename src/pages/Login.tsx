@@ -1,3 +1,4 @@
+import { loginDestination } from '../utils/vicar';
 import { useState, useEffect } from 'react';
 import type { FormEvent } from 'react';
 import { TextField, Button, Typography, Box, Alert, Checkbox, FormControlLabel, Stack, Link } from '@mui/material';
@@ -401,8 +402,7 @@ export default function Login() {
   async function handleLoginSuccess(accessToken: string, refreshToken: string, uid: string, rememberMe: boolean) {
     await completeLogin(accessToken, refreshToken, uid, email, rememberMe);
     setSuccess(true);
-    const vicarLink = /^#(?:whisper\.)?[A-Za-z0-9_-]{32}$/.test(location.hash);
-    setTimeout(() => navigate(vicarLink ? '/vicar' + location.hash : '/dash'), 700);
+    setTimeout(() => navigate(loginDestination(location.hash)), 700);
   }
 
   const awaitingSecondFactor = Boolean(loginTicket) && (totpAvailable || webauthnAvailable || emailAvailable || recoveryKeyAvailable);
