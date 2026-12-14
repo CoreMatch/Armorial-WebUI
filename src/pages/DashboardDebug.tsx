@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Box, Typography, Card, CardContent, CircularProgress, Alert, Paper, Stack, Chip, Divider } from '@mui/material';
+import { Box, Typography, Card, CardContent, Alert, Paper, Stack, Chip, Divider } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { getAuthToken, getUid, getUserEmail } from '../utils/cookie';
 import { BackendUrl } from '../utils/config';
@@ -142,13 +142,7 @@ export default function DashboardDebug() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (loading) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '200px' }}>
-        <CircularProgress />
-      </Box>
-    );
-  }
+  if (loading) return null;
 
   const renderJsonBlock = (title: string, data: unknown) => (
     <Box sx={{ mb: 3 }}>

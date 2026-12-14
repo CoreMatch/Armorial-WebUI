@@ -6,7 +6,7 @@ import {
   useState,
   useCallback,
 } from 'react';
-import { Box, TextField, Typography, CircularProgress } from '@mui/material';
+import { Box, TextField, Typography } from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { useTranslation } from 'react-i18next';
 import {
@@ -125,7 +125,7 @@ const Captcha = forwardRef<CaptchaRef, CaptchaProps>(({ value, onChange, error }
           }}
           title={t('captcha.title')}
         >
-          {status === 'loading' && <CircularProgress size={24} />}
+          {status === 'loading' && <Typography variant="body2">{t('common.loading')}</Typography>}
           {status === 'ready' && imageUrl && (
             <img
               key={imageKey}

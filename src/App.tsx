@@ -1,6 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
-import { Box, CircularProgress, Typography } from '@mui/material';
 import Layout from './components/Layout';
 import { sdkRouteElements } from './generated/sdk-routes';
 
@@ -13,30 +12,10 @@ const Register = lazy(() => import('./pages/Register'));
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
 const VerifyEmail = lazy(() => import('./pages/VerifyEmail'));
 
-function LoadingFallback() {
-  return (
-    <Box
-      sx={{
-        minHeight: '100vh',
-        display: 'grid',
-        placeItems: 'center',
-        px: 3,
-      }}
-    >
-      <Box sx={{ textAlign: 'center' }}>
-        <CircularProgress color="secondary" size={36} />
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-          Loading...
-        </Typography>
-      </Box>
-    </Box>
-  );
-}
-
 export default function App() {
   return (
     <BrowserRouter>
-      <Suspense fallback={<LoadingFallback />}>
+      <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<Layout />}>
             <Route index element={<Home />} />

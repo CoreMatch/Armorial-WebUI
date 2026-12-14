@@ -8,7 +8,7 @@ import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
-import { Box, CircularProgress } from "@mui/material";
+import { Box } from "@mui/material";
 import { alpha } from '@mui/material/styles';
 import ApiIcon from '@mui/icons-material/Api';
 import { useMeta } from '../hooks/useMeta';
@@ -51,7 +51,6 @@ export default function PermanentDrawerLeft() {
     }
   }
 
-  // 使用 useMemo 避免每次渲染都重新创建组件实例，配合 display: none 实现真正的“无刷新”切换
   const baseItems: MenuItem[] = useMemo(() => [
     { id: 'Profile', label: t('dashboard.sidebar.profile'), content: '', jsxContent: <Profile />, icon: <PersonIcon /> },
     { id: 'Security', label: t('dashboard.sidebar.security'), content: '', jsxContent: <AccountSecurity />, icon: <SecurityIcon /> },
@@ -155,27 +154,14 @@ export default function PermanentDrawerLeft() {
           {selected?.label}
         </Typography>
         
-        {/* Render all tabs to avoid re-mounting flicker, using display: none for inactive ones */}
-        {/* 包一层 Suspense：构建期注入的 SDK element 可能含 React.lazy 懒加载组件。 */}
-        <Suspense
-          fallback={
-            <Box sx={{ py: 4, display: 'grid', placeItems: 'center' }}>
-              <CircularProgress color="secondary" size={32} />
-            </Box>
-          }
-        >
-          {allItems.map((item) => (
-            <Box
-              key={item.id}
-              sx={{ display: selectedItem === item.id ? 'block' : 'none' }}
-            >
-              {item.jsxContent ?? (
-                <Typography sx={{ whiteSpace: 'pre-line' }}>
-                  {item.content}
-                </Typography>
+        <Suspense fallback={null}>
+          {selected && (
+            <Box key={selected.id}>
+              {selected.jsxContent ?? (
+                <Typography sx={{ whiteSpace: 'pre-line' }}>{selected.content}</Typography>
               )}
             </Box>
-          ))}
+          )}
         </Suspense>
       </Box>
     </Box>

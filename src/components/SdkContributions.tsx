@@ -1,5 +1,5 @@
 import { Component, Suspense, type ReactNode } from 'react';
-import { Alert, Box, CircularProgress, Divider, Stack, Typography } from '@mui/material';
+import { Alert, Box, Divider, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { sdkContributionsForSurface } from '../generated/sdk-contributions';
 
@@ -47,13 +47,7 @@ export default function SdkContributions({ surface, dividerLabel }: SdkContribut
             key={contribution.key}
             fallback={<Alert severity="warning">{t('common.unavailable')}</Alert>}
           >
-            <Suspense
-              fallback={
-                <Box sx={{ display: 'grid', placeItems: 'center', py: 1 }}>
-                  <CircularProgress color="secondary" size={22} />
-                </Box>
-              }
-            >
+            <Suspense fallback={null}>
               {contribution.element}
             </Suspense>
           </ContributionErrorBoundary>

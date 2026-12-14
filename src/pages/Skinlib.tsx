@@ -9,7 +9,6 @@ import {
   CardMedia,
   Checkbox,
   Chip,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -25,6 +24,7 @@ import {
   Radio,
   RadioGroup,
   Select,
+  Skeleton,
   Snackbar,
   Stack,
   TextField,
@@ -44,8 +44,9 @@ import {
   pullTexture,
   uploadTexture,
 } from '../api/texture';
-import type { SkinModel, TextureItem, TextureListRequest, TextureType } from '../types/texture';
+import type { SkinModel, TextureItem, TextureListRequest, TextureListResponse, TextureType } from '../types/texture';
 import { getAuthToken, getUid } from '../utils/cookie';
+import { readCache, writeCache } from '../utils/localCache';
 import { setSkinlibUrl, SkinlibUrl } from '../utils/config';
 
 interface UploadDialogProps {
@@ -259,10 +260,8 @@ export default function Skinlib() {
   useMeta('skinlib');
   const { t } = useTranslation();
 
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [textures, setTextures] = useState<TextureItem[]>([]);
-  const [total, setTotal] = useState(0);
+  const [listResult, setListResult] = useState<{ key: string; data?: TextureListResponse; error?: string }>();
+  const [revision, setRevision] = useState(0);
   const [page, setPage] = useState(1);
   const [type, setType] = useState<TextureListRequest['type']>('all');
   const [order, setOrder] = useState<TextureListRequest['order']>('desc');
@@ -279,29 +278,39 @@ export default function Skinlib() {
     severity: 'success',
   });
 
-  const fetchTextures = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await listTextures({
-        type,
-        order,
-        tag: searchTag,
-        page,
-      });
+  const source = SkinlibUrl;
+  const queryKey = JSON.stringify([source, type, order, searchTag, page]);
+  const cacheKey = 'armorial-skin-library-v1';
+  const cacheable = !searchTag && source === sourceUrl && !/[?#@]/.test(source);
+  const saved = cacheable ? readCache<Record<string, TextureListResponse>>(cacheKey)?.[queryKey] : undefined;
+  const current = listResult?.key === queryKey ? listResult : undefined;
+  const textures = (current?.data ?? saved)?.items ?? [];
+  const total = (current?.data ?? saved)?.total ?? 0;
+  const error = current?.error;
 
+  useEffect(() => {
+    const controller = new AbortController();
+    void listTextures({ type, order, tag: searchTag, page }, controller.signal).then((result) => {
+      if (controller.signal.aborted) return;
       if (result.success && result.data) {
-        setTextures(result.data.items);
-        setTotal(result.data.total);
+        const data = result.data;
+        setListResult({ key: queryKey, data });
+        if (cacheable) {
+          const previous = readCache<Record<string, TextureListResponse>>(cacheKey) ?? {};
+          delete previous[queryKey];
+          const recent = Object.entries(previous).slice(-11);
+          writeCache(cacheKey, Object.fromEntries([...recent, [queryKey, data]]));
+        }
       } else {
-        setError(result.message || t('skinlib.loadFailed'));
+        setListResult((previous) => ({
+          key: queryKey,
+          data: previous?.key === queryKey ? previous.data : undefined,
+          error: result.message || t('skinlib.loadFailed'),
+        }));
       }
-    } catch {
-      setError(t('skinlib.networkError'));
-    } finally {
-      setLoading(false);
-    }
-  };
+    });
+    return () => controller.abort();
+  }, [type, order, searchTag, page, queryKey, cacheable, revision, t]);
 
   const handleUseTexture = async (item: TextureItem) => {
     const token = getAuthToken();
@@ -356,7 +365,7 @@ export default function Skinlib() {
       if (result.success) {
         setSnackbar({ open: true, message: t('skinlib.deleteSuccess', { name: item.name }), severity: 'success' });
         setConfirmDeleteItem(null);
-        fetchTextures();
+        setRevision((value) => value + 1);
       } else {
         setSnackbar({ open: true, message: result.message || t('skinlib.deleteFailed'), severity: 'error' });
       }
@@ -366,11 +375,6 @@ export default function Skinlib() {
       setDeletingHash(null);
     }
   };
-
-  useEffect(() => {
-    fetchTextures();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [type, order, searchTag, page, sourceUrl]);
 
   const handlePageChange = (_: React.ChangeEvent<unknown>, value: number) => {
     setPage(value);
@@ -483,17 +487,15 @@ export default function Skinlib() {
         </Alert>
       )}
 
-      {loading ? (
-        <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-          <CircularProgress />
-        </Box>
-      ) : textures.length === 0 ? (
+      {!current && !saved ? (
+        <Skeleton animation={false} variant="rounded" height={220} />
+      ) : textures.length === 0 ? ((current?.data || saved) && (
         <Box sx={{ textAlign: 'center', py: 8 }}>
           <Typography variant="body1" color="text.secondary">
             {t('skinlib.empty')}
           </Typography>
         </Box>
-      ) : (
+      )) : (
         <>
           <Grid container spacing={3}>
             {textures.map((item) => (
@@ -645,7 +647,7 @@ export default function Skinlib() {
         open={uploadDialogOpen}
         onClose={() => setUploadDialogOpen(false)}
         onSuccess={() => {
-          fetchTextures();
+          setRevision((value) => value + 1);
           setPage(1);
         }}
       />

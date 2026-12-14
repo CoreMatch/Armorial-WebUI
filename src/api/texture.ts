@@ -27,7 +27,8 @@ export async function uploadTexture(
 }
 
 export async function listTextures(
-  params: TextureListRequest = {}
+  params: TextureListRequest = {},
+  signal?: AbortSignal,
 ): Promise<ApiResponse<TextureListResponse>> {
   const query = new URLSearchParams();
   if (params.type) query.append('type', params.type);
@@ -39,6 +40,8 @@ export async function listTextures(
 
   return request<TextureListResponse>(url, {
     method: 'GET',
+    cache: 'no-store',
+    signal,
   });
 }
 
