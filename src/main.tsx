@@ -4,8 +4,9 @@ import { CssBaseline, ThemeProvider } from '@mui/material';
 import './index.css';
 import './i18n';
 import App from './App.tsx';
+import { initializeAccount } from './utils/cookie';
 import { appTheme } from './theme.ts';
-import { initBackendUrl, BackendUrl } from './utils/config.ts';
+import { initBackendUrl, hasInitialBackendConfig, BackendUrl, SkinlibUrl } from './utils/config.ts';
 
 declare global {
   interface Window {
@@ -13,19 +14,29 @@ declare global {
   }
 }
 
-async function bootstrap() {
-  await initBackendUrl();
+const root = createRoot(document.getElementById('root')!);
+
+function render() {
   // 暴露后端地址供页面内嵌逻辑读取。
   window.__BACKEND_URL__ = BackendUrl;
 
-  createRoot(document.getElementById('root')!).render(
+  root.render(
     <StrictMode>
       <ThemeProvider theme={appTheme}>
         <CssBaseline />
-        <App />
+        <App key={JSON.stringify([BackendUrl, SkinlibUrl])} />
       </ThemeProvider>
     </StrictMode>,
   );
 }
 
-bootstrap();
+async function bootstrap() {
+  initializeAccount();
+  if (hasInitialBackendConfig) render();
+  const previousBackend = BackendUrl;
+  const previousSkinlib = SkinlibUrl;
+  await initBackendUrl();
+  if (!hasInitialBackendConfig || previousBackend !== BackendUrl || previousSkinlib !== SkinlibUrl) render();
+}
+
+void bootstrap();

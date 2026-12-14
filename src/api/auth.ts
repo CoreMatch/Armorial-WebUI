@@ -266,6 +266,7 @@ export async function listWebAuthnCredentials(): Promise<ApiResponse<WebAuthnCre
   const url = `${BackendUrl}/webauthn/credentials`;
   return request<WebAuthnCredentialListResponse | WebAuthnCredentialRecord[]>(url, {
     method: 'GET',
+    cache: 'no-store',
   });
 }
 
@@ -301,6 +302,7 @@ export async function getTwoFactorStatus(uid?: string): Promise<ApiResponse<TwoF
   const url = `${BackendUrl}/user/security/2fa/status`;
   return request<TwoFactorStatusResponse>(url, {
     method: 'POST',
+    cache: 'no-store',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(uid ? { uid } : {}),
   });

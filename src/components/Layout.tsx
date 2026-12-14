@@ -1,9 +1,30 @@
 import Box from '@mui/material/Box';
 import { alpha } from '@mui/material/styles';
 import Navbar from "./Navbar";
+import { Suspense, useEffect, useSyncExternalStore } from 'react';
+import { ACCOUNT_CACHE_KEY, ACCOUNT_SESSION_EVENT } from '../utils/accountCache';
+import { getAccountSession } from '../utils/cookie';
+import { dataCache } from '../utils/dataCache';
 import { Outlet } from "react-router-dom";
 
+function subscribeToAccount(callback: () => void) {
+  const onStorage = (event: StorageEvent) => {
+    if (!event.key || event.key === ACCOUNT_CACHE_KEY) callback();
+  };
+  window.addEventListener('storage', onStorage);
+  window.addEventListener(ACCOUNT_SESSION_EVENT, callback);
+  return () => {
+    window.removeEventListener('storage', onStorage);
+    window.removeEventListener(ACCOUNT_SESSION_EVENT, callback);
+  };
+}
+
 export default function Layout() {
+  const session = useSyncExternalStore(subscribeToAccount, getAccountSession);
+  useEffect(() => {
+    if (session) void dataCache.refreshUser();
+  }, [session]);
+
   return (
     <Box sx={{ minHeight: '100vh', position: 'relative' }}>
       <Box
@@ -26,7 +47,9 @@ export default function Layout() {
             pb: { xs: 5, md: 8 },
           }}
         >
-          <Outlet />
+          <Suspense fallback={null}>
+            <Outlet key={session} />
+          </Suspense>
         </Box>
       </Box>
     </Box>

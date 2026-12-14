@@ -220,7 +220,7 @@ export default function Login() {
 
       const data = finishRes.data;
       if (data?.access_token) {
-        await handleLoginSuccess(data.access_token, data.refresh_token, data.uid, remember);
+        handleLoginSuccess(data.access_token, data.refresh_token, data.uid, remember);
       } else {
         setError(t('login.errors.loginFailed'));
       }
@@ -264,7 +264,7 @@ export default function Login() {
 
       const data = finishRes.data;
       if (data?.access_token) {
-        await handleLoginSuccess(data.access_token, data.refresh_token, data.uid, remember);
+        handleLoginSuccess(data.access_token, data.refresh_token, data.uid, remember);
       } else {
         setError(t('login.errors.loginFailed'));
       }
@@ -354,7 +354,7 @@ export default function Login() {
           
           setLoading(false);
         } else if (data?.access_token) {
-          await handleLoginSuccess(data.access_token, data.refresh_token || '', data.uid || '', remember);
+          handleLoginSuccess(data.access_token, data.refresh_token || '', data.uid || '', remember);
         }
       } else if (activeSecondFactor === 'totp') {
         const res = await verifyTotp(loginTicket, totpCode);
@@ -366,7 +366,7 @@ export default function Login() {
 
         const data = res.data;
         if (data?.access_token) {
-          await handleLoginSuccess(data.access_token, data.refresh_token, data.uid, remember);
+          handleLoginSuccess(data.access_token, data.refresh_token, data.uid, remember);
         }
       } else if (activeSecondFactor === 'email') {
         const res = await verifyEmail2fa(loginTicket, email2faCode);
@@ -378,7 +378,7 @@ export default function Login() {
 
         const data = res.data;
         if (data?.access_token) {
-          await handleLoginSuccess(data.access_token, data.refresh_token, data.uid, remember);
+          handleLoginSuccess(data.access_token, data.refresh_token, data.uid, remember);
         }
       } else if (activeSecondFactor === 'recovery_key') {
         const res = await verifyRecoveryKey(loginTicket, recoveryKey.trim().toUpperCase());
@@ -390,7 +390,7 @@ export default function Login() {
 
         const data = res.data;
         if (data?.access_token) {
-          await handleLoginSuccess(data.access_token, data.refresh_token, data.uid, remember);
+          handleLoginSuccess(data.access_token, data.refresh_token, data.uid, remember);
         }
       }
     } catch (err) {
@@ -399,8 +399,8 @@ export default function Login() {
     }
   }
 
-  async function handleLoginSuccess(accessToken: string, refreshToken: string, uid: string, rememberMe: boolean) {
-    await completeLogin(accessToken, refreshToken, uid, email, rememberMe);
+  function handleLoginSuccess(accessToken: string, refreshToken: string, uid: string, rememberMe: boolean) {
+    completeLogin(accessToken, refreshToken, uid, email, rememberMe);
     setSuccess(true);
     setTimeout(() => navigate(loginDestination(location.hash)), 700);
   }

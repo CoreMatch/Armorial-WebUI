@@ -1,3 +1,4 @@
+import { clearAccount, readAccount, startAccount, updateAccount } from './accountCache';
 import type { CookieOptions } from '../global';
 
 export function setCookie(name: string, value: string, options: CookieOptions = {}): void {
@@ -62,145 +63,87 @@ export function deleteCookie(name: string, options: Pick<CookieOptions, 'domain'
   document.cookie = cookieString;
 }
 
+const legacyAccountCookies = ['user_email', 'uid', 'verified', 'totp_enabled', 'mbe_enabled'];
+
+function removeLegacyAccountCookies(): void {
+  legacyAccountCookies.forEach((name) => deleteCookie(name));
+}
+
+function authCookieOptions(remember: boolean): CookieOptions {
+  const expires = remember ? new Date() : undefined;
+  expires?.setFullYear(expires.getFullYear() + 10);
+  return { expires, secure: window.location.protocol === 'https' };
+}
+
+export function getAccountSession(): string | null {
+  return getAuthToken() || getRefreshToken() ? readAccount()?.session ?? null : null;
+}
+
+export function initializeAccount(): void {
+  if (!getAuthToken() && !getRefreshToken()) {
+    clearAuthCookies();
+    return;
+  }
+  if (!readAccount()) {
+    startAccount({
+      email: getCookie('user_email') ?? undefined,
+      uid: getCookie('uid') ?? undefined,
+      verified: readLegacyFlag('verified'),
+      totpEnabled: readLegacyFlag('totp_enabled'),
+      mbeEnabled: readLegacyFlag('mbe_enabled'),
+    });
+  }
+  removeLegacyAccountCookies();
+}
+
+function readLegacyFlag(name: string): boolean | undefined {
+  const value = getCookie(name);
+  return value === null ? undefined : value === 'true';
+}
+
 export function setAuthCookies(
   email: string,
   accessToken: string,
   refreshToken: string,
   uid: string,
-  verified?: boolean,
-  totp?: boolean,
-  expiresIn?: number,
-  remember: boolean = true,
-  mbe?: boolean
+  remember = true,
 ): void {
-  const baseOptions = {
-    path: '/',
-    sameSite: 'lax' as const,
-    secure: window.location.protocol === 'https'
-  };
-
-  let expiryDate: Date | undefined;
-  let farFuture: Date | undefined;
-
-  if (remember) {
-    farFuture = new Date();
-    farFuture.setFullYear(farFuture.getFullYear() + 10);
-
-    expiryDate = new Date();
-    if (expiresIn) {
-      expiryDate.setSeconds(expiryDate.getSeconds() + expiresIn);
-    } else {
-      expiryDate.setFullYear(expiryDate.getFullYear() + 10);
-    }
-  }
-  // remember=false: 不设置 expires，cookie 为会话级，关闭浏览器即过期
-
-  setCookie('user_email', email, {
-    ...baseOptions,
-    ...(farFuture ? { expires: farFuture } : {}),
-  });
-
-  setCookie('access_token', accessToken, {
-    ...baseOptions,
-    ...(expiryDate ? { expires: expiryDate } : {}),
-  });
-
-  setCookie('refresh_token', refreshToken, {
-    ...baseOptions,
-    ...(farFuture ? { expires: farFuture } : {}),
-  });
-
-  setCookie('uid', uid, {
-    ...baseOptions,
-    ...(farFuture ? { expires: farFuture } : {}),
-  });
-
-  if (verified !== undefined) {
-    setCookie('verified', verified.toString(), {
-      ...baseOptions,
-      ...(farFuture ? { expires: farFuture } : {}),
-    });
-  }
-
-  if (totp !== undefined) {
-    setCookie('totp_enabled', totp.toString(), {
-      ...baseOptions,
-      ...(farFuture ? { expires: farFuture } : {}),
-    });
-  }
-
-  if (mbe !== undefined) {
-    setCookie('mbe_enabled', mbe.toString(), {
-      ...baseOptions,
-      ...(farFuture ? { expires: farFuture } : {}),
-    });
-  }
+  removeLegacyAccountCookies();
+  const options = authCookieOptions(remember);
+  setCookie('access_token', accessToken, options);
+  setCookie('refresh_token', refreshToken, options);
+  setCookie('remember_login', String(remember), options);
+  startAccount({ email, uid });
 }
 
 export function getVerified(): boolean | undefined {
-  const verified = getCookie('verified');
-  if (verified === null) return undefined;
-  return verified === 'true';
+  return getAccountSession() ? readAccount()?.verified : undefined;
+}
+
+export function setVerified(verified: boolean): void {
+  if (getAccountSession()) updateAccount({ verified });
 }
 
 export function getTotpEnabled(): boolean | undefined {
-  const totpEnabled = getCookie('totp_enabled');
-  if (totpEnabled === null) return undefined;
-  return totpEnabled === 'true';
+  return getAccountSession() ? readAccount()?.totpEnabled : undefined;
+}
+
+export function setTotpEnabled(totpEnabled: boolean): void {
+  if (getAccountSession()) updateAccount({ totpEnabled });
 }
 
 export function getMbeEnabled(): boolean | undefined {
-  const mbeEnabled = getCookie('mbe_enabled');
-  if (mbeEnabled === null) return undefined;
-  return mbeEnabled === 'true';
+  return getAccountSession() ? readAccount()?.mbeEnabled : undefined;
 }
 
-export function setMbeEnabled(mbe: boolean): void {
-  const farFuture = new Date();
-  farFuture.setFullYear(farFuture.getFullYear() + 10);
-
-  setCookie('mbe_enabled', mbe.toString(), {
-    expires: farFuture,
-    path: '/',
-    sameSite: 'lax',
-    secure: window.location.protocol === 'https'
-  });
+export function setMbeEnabled(mbeEnabled: boolean): void {
+  if (getAccountSession()) updateAccount({ mbeEnabled });
 }
 
-export function setTotpEnabled(totp: boolean): void {
-  const farFuture = new Date();
-  farFuture.setFullYear(farFuture.getFullYear() + 10);
-  
-  setCookie('totp_enabled', totp.toString(), {
-    expires: farFuture,
-    path: '/',
-    sameSite: 'lax',
-    secure: window.location.protocol === 'https'
-  });
-}
-
-export function updateAccessToken(accessToken: string): void {
-  setCookie('access_token', accessToken, {
-    path: '/',
-    sameSite: 'lax',
-    secure: window.location.protocol === 'https'
-  });
-}
-
-export function setRememberLogin(remember: boolean): void {
-  const baseOptions = {
-    path: '/',
-    sameSite: 'lax' as const,
-    secure: window.location.protocol === 'https'
-  };
-
-  if (remember) {
-    const farFuture = new Date();
-    farFuture.setFullYear(farFuture.getFullYear() + 10);
-    setCookie('remember_login', 'true', { ...baseOptions, expires: farFuture });
-  } else {
-    setCookie('remember_login', 'true', baseOptions);
-  }
+export function updateTokens(accessToken: string, refreshToken?: string): void {
+  const options = authCookieOptions(getRememberLogin());
+  setCookie('access_token', accessToken, options);
+  if (refreshToken) setCookie('refresh_token', refreshToken, options);
 }
 
 export function getRememberLogin(): boolean {
@@ -208,28 +151,25 @@ export function getRememberLogin(): boolean {
 }
 
 export function clearAuthCookies(): void {
-  deleteCookie('user_email');
   deleteCookie('access_token');
   deleteCookie('refresh_token');
-  deleteCookie('uid');
-  deleteCookie('verified');
-  deleteCookie('totp_enabled');
-  deleteCookie('mbe_enabled');
   deleteCookie('remember_login');
+  removeLegacyAccountCookies();
+  clearAccount();
 }
 
 export function getAuthToken(): string | null {
-  return getCookie('access_token');
+  return getCookie('access_token') || null;
 }
 
 export function getRefreshToken(): string | null {
-  return getCookie('refresh_token');
+  return getCookie('refresh_token') || null;
 }
 
 export function getUserEmail(): string | null {
-  return getCookie('user_email');
+  return getAccountSession() ? readAccount()?.email || null : null;
 }
 
 export function getUid(): string | null {
-  return getCookie('uid');
+  return getAccountSession() ? readAccount()?.uid || null : null;
 }

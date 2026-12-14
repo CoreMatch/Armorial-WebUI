@@ -2,9 +2,8 @@ import {
   clearAuthCookies,
   getAuthToken,
   getRefreshToken,
-  getRememberLogin,
-  setCookie,
-  updateAccessToken,
+  getAccountSession,
+  updateTokens,
 } from './cookie';
 import { BackendUrl } from './config';
 
@@ -21,23 +20,19 @@ export interface ApiResponse<T = unknown> {
 
 const CLIENT_ID = 'hrpauth-webui';
 
-let isRefreshing = false;
-let pendingRequests: Array<{
-  resolve: (token: string) => void;
-  reject: (error: Error) => void;
-}> = [];
+let refreshInFlight: { session: string | null; result: Promise<string> } | undefined;
 
-function notifyPending(error: Error): void {
-  pendingRequests.forEach(({ reject }) => reject(error));
-  pendingRequests = [];
-}
-
-function notifyPendingWithToken(token: string): void {
-  pendingRequests.forEach(({ resolve }) => resolve(token));
-  pendingRequests = [];
+function refreshForSession(session: string | null): Promise<string> {
+  if (refreshInFlight?.session === session) return refreshInFlight.result;
+  const result = tryRefreshToken().finally(() => {
+    if (refreshInFlight?.result === result) refreshInFlight = undefined;
+  });
+  refreshInFlight = { session, result };
+  return result;
 }
 
 async function tryRefreshToken(): Promise<string> {
+  const session = getAccountSession();
   const refreshToken = getRefreshToken();
   if (!refreshToken) {
     throw new Error('no_refresh_token');
@@ -54,6 +49,9 @@ async function tryRefreshToken(): Promise<string> {
   });
 
   const body = await response.json().catch(() => null);
+  if (session !== getAccountSession()) throw new Error('session_changed');
+  const currentAccessToken = getAuthToken();
+  if (refreshToken !== getRefreshToken() && currentAccessToken) return currentAccessToken;
 
   if (!response.ok || !body?.success) {
     throw new Error(body?.message || `refresh_failed_${response.status}`);
@@ -67,16 +65,7 @@ async function tryRefreshToken(): Promise<string> {
     throw new Error('no_access_token_in_refresh');
   }
 
-  updateAccessToken(newAccessToken);
-
-  // Refresh token rotation: update refresh_token cookie if a new one is issued
-  if (newRefreshToken) {
-    setCookie('refresh_token', newRefreshToken, {
-      path: '/',
-      sameSite: 'lax',
-      secure: window.location.protocol === 'https',
-    });
-  }
+  updateTokens(newAccessToken, newRefreshToken);
 
   return newAccessToken;
 }
@@ -106,10 +95,15 @@ export async function request<T = unknown>(
   url: string,
   options: RequestInit = {}
 ): Promise<ApiResponse<T>> {
+  const session = getAccountSession();
+  const accessToken = getAuthToken();
+  const sessionChanged = () => session !== getAccountSession();
+  const staleSession = { success: false, message: '', code: 'session_changed' };
   try {
     let response = await fetchWithAuth(url, options);
 
     // If 401, we need to check if it's a token issue or just a wrong password/invalid credentials
+    if (sessionChanged()) return staleSession;
     if (response.status === 401) {
       const clonedResponse = response.clone();
       const body = await clonedResponse.json().catch(() => null);
@@ -134,45 +128,15 @@ export async function request<T = unknown>(
         };
       }
 
-      // If it's an authenticated endpoint and we have "remember me", try to refresh
-      if (getRememberLogin()) {
-        if (isRefreshing) {
-          try {
-            const newToken = await new Promise<string>((resolve, reject) => {
-              pendingRequests.push({ resolve, reject });
-            });
-            const retryHeaders = new Headers(options.headers);
-            retryHeaders.set('Authorization', `Bearer ${newToken}`);
-            response = await fetch(url, { ...options, headers: retryHeaders });
-          } catch {
-            return {
-              success: false,
-              message: '登录已过期，请重新登录',
-              code: 'oauth_login_required',
-            };
-          }
-        } else {
-          isRefreshing = true;
-          try {
-            const newToken = await tryRefreshToken();
-            notifyPendingWithToken(newToken);
-            const retryHeaders = new Headers(options.headers);
-            retryHeaders.set('Authorization', `Bearer ${newToken}`);
-            response = await fetch(url, { ...options, headers: retryHeaders });
-          } catch (err) {
-            notifyPending(err instanceof Error ? err : new Error('refresh_failed'));
-            redirectToLogin();
-            return {
-              success: false,
-              message: '登录已过期，请重新登录',
-              code: 'oauth_login_required',
-            };
-          } finally {
-            isRefreshing = false;
-          }
-        }
-      } else {
-        // "Remember me" not checked — force re-login
+      if (sessionChanged()) return staleSession;
+      let newToken: string;
+      try {
+        const currentAccessToken = getAuthToken();
+        newToken = currentAccessToken && currentAccessToken !== accessToken
+          ? currentAccessToken
+          : await refreshForSession(session);
+      } catch {
+        if (sessionChanged()) return staleSession;
         redirectToLogin();
         return {
           success: false,
@@ -180,9 +144,14 @@ export async function request<T = unknown>(
           code: 'oauth_login_required',
         };
       }
+      if (sessionChanged()) return staleSession;
+      const retryHeaders = new Headers(options.headers);
+      retryHeaders.set('Authorization', `Bearer ${newToken}`);
+      response = await fetch(url, { ...options, headers: retryHeaders });
     }
 
     const body = await response.json().catch(() => null);
+    if (sessionChanged()) return staleSession;
 
     if (!response.ok) {
       return {

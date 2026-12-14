@@ -1,20 +1,19 @@
 import { request } from './api';
 import { BackendUrl } from './config';
-import {
-  getTwoFactorStatus,
-  listWebAuthnCredentials,
-  type TwoFactorStatusResponse,
-  type WebAuthnCredentialListResponse,
-  type WebAuthnCredentialRecord,
+import type {
+  TwoFactorStatusResponse,
+  WebAuthnCredentialListResponse,
+  WebAuthnCredentialRecord,
 } from '../api/auth';
-import { getAuthToken, getUid } from './cookie';
+import { getAccountSession } from './cookie';
+import { readAccountData, updateAccount, writeAccountData } from './accountCache';
 
 export interface UserData {
   email: string;
   username: string;
   avatar?: string;
   verified?: boolean;
-  totp_enabled: boolean;
+  totp_enabled?: boolean;
   webauthn_2fa_enabled?: boolean;
   recovery_key_enabled?: boolean;
   email_2fa_enabled?: boolean;
@@ -30,86 +29,76 @@ interface MojangProfile {
   has_cape: boolean;
 }
 
-interface Cache {
-  user: UserData | null;
-  twoFactorStatus: TwoFactorStatusResponse | null;
-  webauthnCredentials: WebAuthnCredentialListResponse | WebAuthnCredentialRecord[] | null;
-  mojangProfile: MojangProfile | null;
-  lastFetched: number;
+function read<T>(key: string): T | null {
+  return getAccountSession() ? readAccountData<T>(key) : null;
 }
 
-const cache: Cache = {
-  user: null,
-  twoFactorStatus: null,
-  webauthnCredentials: null,
-  mojangProfile: null,
-  lastFetched: 0,
-};
+function write<T>(key: string, value: T | null): void {
+  if (getAccountSession()) writeAccountData(key, value);
+}
 
-const CACHE_TTL = 1000 * 60 * 5; // 5 minutes
+let userRequest: { session: string; url: string; result: Promise<UserData | null> } | undefined;
 
 export const dataCache = {
-  getUser: () => cache.user,
-  getTwoFactorStatus: () => cache.twoFactorStatus,
-  getWebauthnCredentials: () => cache.webauthnCredentials,
-  getMojangProfile: () => cache.mojangProfile,
+  getUser: () => read<UserData>('user'),
+  getTwoFactorStatus: () => read<TwoFactorStatusResponse>('twoFactorStatus'),
+  getWebauthnCredentials: () => read<WebAuthnCredentialListResponse | WebAuthnCredentialRecord[]>('webauthnCredentials'),
+  getMojangProfile: () => read<MojangProfile>('mojangProfile'),
 
   setUser: (user: UserData) => {
-    cache.user = user;
-    cache.lastFetched = Date.now();
+    if (!getAccountSession()) return;
+    const {
+      email, username, avatar, verified, uid, totp_enabled, webauthn_2fa_enabled,
+      recovery_key_enabled, email_2fa_enabled, mbe, mojang_uuid, skin_sync,
+    } = user;
+    write('user', {
+      email, username, avatar, verified, uid, totp_enabled, webauthn_2fa_enabled,
+      recovery_key_enabled, email_2fa_enabled, mbe, mojang_uuid, skin_sync,
+    });
+    updateAccount({
+      email,
+      ...(uid == null ? {} : { uid: String(uid) }),
+      ...(verified === undefined ? {} : { verified }),
+    });
   },
+
   setTwoFactorStatus: (status: TwoFactorStatusResponse) => {
-    cache.twoFactorStatus = status;
-    cache.lastFetched = Date.now();
+    const {
+      totp_enabled, webauthn_2fa_enabled, webauthn_credentials, recovery_key_enabled, email_2fa_enabled,
+    } = status;
+    write('twoFactorStatus', {
+      totp_enabled, webauthn_2fa_enabled, webauthn_credentials, recovery_key_enabled, email_2fa_enabled,
+    });
   },
-  setWebauthnCredentials: (creds: WebAuthnCredentialListResponse | WebAuthnCredentialRecord[]) => {
-    cache.webauthnCredentials = creds;
-    cache.lastFetched = Date.now();
+
+  setWebauthnCredentials: (value: WebAuthnCredentialListResponse | WebAuthnCredentialRecord[]) => {
+    const records = Array.isArray(value) ? value : value.credentials;
+    const credentials = records?.map(({ id, name, created_at, updated_at, last_used_at }) => ({
+      id, name, created_at, updated_at, last_used_at,
+    }));
+    write('webauthnCredentials', Array.isArray(value) ? credentials : {
+      credentials, enabled: value.enabled, available: value.available,
+    });
   },
+
   setMojangProfile: (profile: MojangProfile | null) => {
-    cache.mojangProfile = profile;
-    cache.lastFetched = Date.now();
+    write('mojangProfile', profile ? { id: profile.id, name: profile.name, has_cape: profile.has_cape } : null);
   },
 
-  isCacheValid: () => {
-    return cache.user !== null && (Date.now() - cache.lastFetched < CACHE_TTL);
+  refreshUser: () => {
+    const session = getAccountSession();
+    if (!session) return Promise.resolve(null);
+    const url = `${BackendUrl}/user`;
+    if (userRequest?.session === session && userRequest.url === url) return userRequest.result;
+    const result = request<UserData>(url, { method: 'POST', cache: 'no-store' }).then((response) => {
+      if (!response.success || !response.data || getAccountSession() !== session) return null;
+      const user = { ...dataCache.getUser(), ...response.data };
+      dataCache.setUser(user);
+      return user;
+    }).finally(() => {
+      if (userRequest?.result === result) userRequest = undefined;
+    });
+    userRequest = { session, url, result };
+    return result;
   },
-
-  prefetch: async () => {
-    if (!getAuthToken()) return;
-    const uid = getUid();
-    
-    try {
-      const [userResp, twoFactorResp, webauthnResp] = await Promise.all([
-        request<UserData>(`${BackendUrl}/user`, { method: 'POST' }),
-        getTwoFactorStatus(uid || undefined),
-        listWebAuthnCredentials(),
-      ]);
-
-      if (userResp.success && userResp.data) {
-        cache.user = userResp.data;
-      }
-      
-      if (twoFactorResp.success && twoFactorResp.data) {
-        cache.twoFactorStatus = twoFactorResp.data;
-      }
-      
-      if (webauthnResp.success && webauthnResp.data) {
-        cache.webauthnCredentials = webauthnResp.data;
-      }
-
-      cache.lastFetched = Date.now();
-      console.log('[DataCache] Prefetch complete');
-    } catch (err) {
-      console.error('[DataCache] Prefetch failed:', err);
-    }
-  },
-
-  clear: () => {
-    cache.user = null;
-    cache.twoFactorStatus = null;
-    cache.webauthnCredentials = null;
-    cache.mojangProfile = null;
-    cache.lastFetched = 0;
-  }
 };

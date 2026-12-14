@@ -5,7 +5,6 @@ import {
   Typography,
   Box,
   Alert,
-  CircularProgress,
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -129,7 +128,7 @@ export default function Register() {
               return;
             }
             if (data.access_token) {
-              await completeLogin(data.access_token, data.refresh_token || '', data.uid || '', formData.email);
+              completeLogin(data.access_token, data.refresh_token || '', data.uid || '', formData.email);
               setSuccess(true);
               setTimeout(() => navigate('/dash'), 700);
               return;
@@ -250,11 +249,7 @@ export default function Register() {
             fullWidth
             sx={{ mt: 2 }}
           >
-            {loading ? (
-              <CircularProgress size={24} />
-            ) : (
-              t('register.submit')
-            )}
+            {t(loading ? 'common.loading' : 'register.submit')}
           </Button>
 
           <Button

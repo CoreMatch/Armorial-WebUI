@@ -8,7 +8,7 @@ import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
 import CheckroomOutlinedIcon from '@mui/icons-material/CheckroomOutlined';
 import LanguageSwitcher from './LanguageSwitcher';
 import { request } from '../utils/api';
-import { getAuthToken, getUid, getUserEmail, clearAuthCookies } from '../utils/cookie';
+import { getAccountSession, getAuthToken, getUid, getUserEmail, clearAuthCookies } from '../utils/cookie';
 import { BackendUrl } from '../utils/config';
 import { sdkNavbarItems } from '../generated/sdk-navbar';
 
@@ -38,12 +38,13 @@ export default function Navbar() {
   };
 
   const handleLogout = async () => {
+    const session = getAccountSession();
     try {
       await request(`${BackendUrl}/logout`, { method: 'GET' });
     } catch (error) {
       console.error('Logout API error:', error);
     } finally {
-      clearAuthCookies();
+      if (session === getAccountSession()) clearAuthCookies();
       setAccount(null);
       handleMenuClose();
       navigate('/');

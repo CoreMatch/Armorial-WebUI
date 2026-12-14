@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Box, Typography, Card, CardContent, CircularProgress, Alert, Stack, TextField, Button, Dialog, DialogTitle, DialogContent, DialogActions, InputAdornment, Switch, Divider, Radio, RadioGroup, FormControlLabel } from '@mui/material';
+import { Box, Typography, Card, CardContent, Skeleton, Alert, Stack, TextField, Button, Dialog, DialogTitle, DialogContent, DialogActions, InputAdornment, Switch, Divider, Radio, RadioGroup, FormControlLabel } from '@mui/material';
 import Delete from '@mui/icons-material/Delete';
 import Print from '@mui/icons-material/Print';
 import Security from '@mui/icons-material/Security';
@@ -10,7 +10,7 @@ import Edit from '@mui/icons-material/Edit';
 import { QRCodeSVG } from 'qrcode.react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { dataCache, type UserData } from '../utils/dataCache';
+import { dataCache } from '../utils/dataCache';
 import { request } from '../utils/api';
 import {
   createRecoveryKey,
@@ -34,7 +34,7 @@ import {
   beginWebAuthnSudo,
   type ChangeEmailParams,
 } from '../api/user';
-import { clearAuthCookies, getUserEmail, getAuthToken, getUid, getTotpEnabled, setTotpEnabled } from '../utils/cookie';
+import { clearAuthCookies, getUserEmail, getAccountSession, getUid, getTotpEnabled, setTotpEnabled } from '../utils/cookie';
 import { BackendUrl } from '../utils/config';
 import { authenticateWithWebAuthn, isWebAuthnSupported, registerWithWebAuthn } from '../utils/webauthn';
 import { sdkCriticalOperations } from '../generated/sdk-critical-operations';
@@ -144,11 +144,25 @@ function normalizeWebAuthnCredentials(value: unknown): WebAuthnCredentialRecord[
 export default function AccountSecurity() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [initialSecurity] = useState(() => ({
+    user: dataCache.getUser(),
+    twoFactor: dataCache.getTwoFactorStatus(),
+    credentials: dataCache.getWebauthnCredentials(),
+  }));
+  const [userInfo, setUserInfo] = useState<UserInfo | null>(() => {
+    const { user, twoFactor } = initialSecurity;
+    if (!user) return null;
+    return {
+      ...user,
+      totp_enabled: twoFactor?.totp_enabled ?? getTotpEnabled() ?? false,
+      webauthn_2fa_enabled: twoFactor?.webauthn_2fa_enabled ?? readWebAuthnEnabledFromValue(user) ?? false,
+      recovery_key_enabled: twoFactor?.recovery_key_enabled ?? readRecoveryKeyEnabledFromValue(user) ?? false,
+      email_2fa_enabled: twoFactor?.email_2fa_enabled ?? false,
+    };
+  });
   const [error, setError] = useState<string | null>(null);
 
-  const [email2faEnabled, setEmail2faEnabled] = useState(false);
+  const [email2faEnabled, setEmail2faEnabled] = useState(initialSecurity.twoFactor?.email_2fa_enabled ?? false);
   const [email2faLoading, setEmail2faLoading] = useState(false);
 
   const [totpDialogOpen, setTotpDialogOpen] = useState(false);
@@ -166,7 +180,7 @@ export default function AccountSecurity() {
   const [webauthnManageDialogOpen, setWebauthnManageDialogOpen] = useState(false);
   const [twoFactorFeedback, setTwoFactorFeedback] = useState<ActionFeedback | null>(null);
 
-  const [recoveryKeyEnabled, setRecoveryKeyEnabled] = useState(false);
+  const [recoveryKeyEnabled, setRecoveryKeyEnabled] = useState(userInfo?.recovery_key_enabled ?? false);
   const [recoveryKeyLoading, setRecoveryKeyLoading] = useState(false);
   const [recoveryKeyDialogOpen, setRecoveryKeyDialogOpen] = useState(false);
   const [recoveryKeyDialogMode, setRecoveryKeyDialogMode] = useState<'display' | 'regenerate' | 'revoke'>('display');
@@ -182,9 +196,9 @@ export default function AccountSecurity() {
   const [recoveryKeySendingEmailCode, setRecoveryKeySendingEmailCode] = useState(false);
   const [recoveryKeyEmailCodeSent, setRecoveryKeyEmailCodeSent] = useState(false);
 
-  const [webauthnCredentials, setWebauthnCredentials] = useState<WebAuthnCredentialRecord[]>([]);
+  const [webauthnCredentials, setWebauthnCredentials] = useState(() => normalizeWebAuthnCredentials(initialSecurity.credentials));
   const [, setWebauthn2faEnabled] = useState(false);
-  const [webauthnBackendAvailable, setWebauthnBackendAvailable] = useState(true);
+  const [webauthnBackendAvailable, setWebauthnBackendAvailable] = useState(readWebAuthnAvailabilityFromValue(initialSecurity.credentials) ?? true);
   const [webauthnLoading, setWebauthnLoading] = useState(false);
   const [webauthnFeedback, setWebauthnFeedback] = useState<ActionFeedback | null>(null);
   const [webauthnDialogOpen, setWebauthnDialogOpen] = useState(false);
@@ -282,6 +296,7 @@ export default function AccountSecurity() {
           email_2fa_enabled,
         } = resp.data;
         setTotpEnabled(totp_enabled);
+        dataCache.setTwoFactorStatus(resp.data);
         setWebauthn2faEnabled(webauthn_2fa_enabled);
         setRecoveryKeyEnabled(recovery_key_enabled);
         setEmail2faEnabled(email_2fa_enabled);
@@ -298,6 +313,7 @@ export default function AccountSecurity() {
     try {
       const resp = await listWebAuthnCredentials();
       if (resp.success) {
+        if (resp.data) dataCache.setWebauthnCredentials(resp.data);
         applyWebAuthnState(resp.data, fallbackEnabled);
       } else {
         applyWebAuthnState([], fallbackEnabled);
@@ -308,78 +324,47 @@ export default function AccountSecurity() {
   };
 
   useEffect(() => {
+    let active = true;
     const fetchData = async () => {
-      const email = getUserEmail();
-      const token = getAuthToken();
       const uid = getUid();
 
-      if (!token) {
+      if (!getAccountSession()) {
         setError(t('profile.notLoggedIn'));
-        setLoading(false);
         return;
       }
 
       const cachedUser = dataCache.getUser();
-      const cachedTwoFactor = dataCache.getTwoFactorStatus();
-      const cachedCreds = dataCache.getWebauthnCredentials();
-
-      if (cachedUser) {
-        const totpEnabledFromCache = cachedTwoFactor?.totp_enabled ?? getTotpEnabled() ?? false;
-        const webauthnEnabledFromCache = cachedTwoFactor?.webauthn_2fa_enabled ?? readWebAuthnEnabledFromValue(cachedUser) ?? false;
-        const recoveryKeyEnabledFromCache = cachedTwoFactor?.recovery_key_enabled ?? readRecoveryKeyEnabledFromValue(cachedUser) ?? false;
-        const email2faEnabledFromCache = cachedTwoFactor?.email_2fa_enabled ?? false;
-
-        applyWebAuthnState(cachedCreds || [], webauthnEnabledFromCache);
-        setRecoveryKeyEnabled(recoveryKeyEnabledFromCache);
-        setEmail2faEnabled(email2faEnabledFromCache);
-
-        setUserInfo({
-          email: cachedUser.email || email || '',
-          username: cachedUser.username || (email ? email.split('@')[0] : 'User'),
-          avatar: cachedUser.avatar,
-          verified: Boolean(cachedUser.verified),
-          totp_enabled: totpEnabledFromCache,
-          webauthn_2fa_enabled: webauthnEnabledFromCache,
-          recovery_key_enabled: recoveryKeyEnabledFromCache,
-          email_2fa_enabled: email2faEnabledFromCache,
-          uid: cachedUser.uid,
-        });
-        setLoading(false);
-      }
-
       try {
-        const [userResp, twoFactorData, webauthnResp] = await Promise.all([
-          request<UserData>(`${BackendUrl}/user`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ uid, email }),
-          }),
+        const [user, twoFactorData, webauthnResp] = await Promise.all([
+          dataCache.refreshUser(),
           refreshTwoFactorStatus(uid || undefined),
           listWebAuthnCredentials(),
         ]);
 
-        if (userResp.success && userResp.data) {
-          dataCache.setUser(userResp.data);
+        if (!active) return;
+        if (user) {
           const currentTwoFactor = twoFactorData || {
             totp_enabled: getTotpEnabled() ?? false,
-            webauthn_2fa_enabled: readWebAuthnEnabledFromValue(userResp.data) ?? false,
-            recovery_key_enabled: readRecoveryKeyEnabledFromValue(userResp.data) ?? false,
+            webauthn_2fa_enabled: readWebAuthnEnabledFromValue(user) ?? false,
+            recovery_key_enabled: readRecoveryKeyEnabledFromValue(user) ?? false,
             email_2fa_enabled: false,
           };
           setUserInfo({
-            email: userResp.data.email || email || '',
-            username: userResp.data.username || (email ? email.split('@')[0] : 'User'),
-            avatar: userResp.data.avatar,
-            verified: Boolean(userResp.data.verified),
+            email: user.email || '',
+            username: user.username || '',
+            avatar: user.avatar,
+            verified: Boolean(user.verified),
             totp_enabled: currentTwoFactor.totp_enabled,
             webauthn_2fa_enabled: currentTwoFactor.webauthn_2fa_enabled,
             recovery_key_enabled: currentTwoFactor.recovery_key_enabled,
             email_2fa_enabled: currentTwoFactor.email_2fa_enabled,
-            uid: userResp.data.uid,
+            uid: user.uid,
           });
           setRecoveryKeyEnabled(currentTwoFactor.recovery_key_enabled);
           setEmail2faEnabled(currentTwoFactor.email_2fa_enabled);
         }
+
+        if (!user && !cachedUser) setError(t('common.serverError'));
 
         if (webauthnResp.success && webauthnResp.data) {
           dataCache.setWebauthnCredentials(webauthnResp.data);
@@ -389,12 +374,11 @@ export default function AccountSecurity() {
       } catch (err) {
         console.error('Failed to fetch profile data', err);
         if (!cachedUser) setError(t('common.serverError'));
-      } finally {
-        setLoading(false);
       }
     };
 
-    fetchData();
+    void fetchData();
+    return () => { active = false; };
   }, [t, applyWebAuthnState]);
 
   const handleToggleEmail2fa = async (enabled: boolean) => {
@@ -1095,16 +1079,8 @@ export default function AccountSecurity() {
     }
   };
 
-  if (loading) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '200px' }}>
-        <CircularProgress />
-      </Box>
-    );
-  }
-
   if (error) return <Alert severity="error">{error}</Alert>;
-  if (!userInfo) return null;
+  if (!userInfo) return <Skeleton animation={false} variant="rounded" height={120} sx={{ maxWidth: 600 }} />;
 
   const webauthnAvailabilityError = getWebAuthnAvailabilityError();
   const webauthnRegistrationReady = !webauthnAvailabilityError;

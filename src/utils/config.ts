@@ -1,3 +1,5 @@
+import { readCache, writeCache } from './localCache';
+
 export interface BackendConfig {
   baseUrl: string;
   skinlibUrl: string;
@@ -17,7 +19,19 @@ export interface MetadataResponse {
 
 const DEFAULT_CONFIG: BackendConfig = { baseUrl: '', skinlibUrl: '' };
 
-let runtimeConfig: BackendConfig = DEFAULT_CONFIG;
+const CONFIG_KEY = 'armorial-backend-config-v1';
+
+function normalizeConfig(value: Partial<BackendConfig> | null): BackendConfig | null {
+  if (typeof value?.baseUrl !== 'string' || typeof value.skinlibUrl !== 'string') return null;
+  const baseUrl = value.baseUrl.replace(/[`'"]/g, '').trim().replace(/\/$/, '');
+  const skinlibUrl = value.skinlibUrl.replace(/[`'"]/g, '').trim().replace(/\/$/, '');
+  return baseUrl && skinlibUrl ? { baseUrl, skinlibUrl } : null;
+}
+
+const cachedConfig = normalizeConfig(readCache(CONFIG_KEY));
+let runtimeConfig = import.meta.env.DEV ? { baseUrl: '', skinlibUrl: '/skinlib-api' } : cachedConfig ?? DEFAULT_CONFIG;
+
+export const hasInitialBackendConfig = import.meta.env.DEV || cachedConfig !== null;
 
 /**
  * 全局后端地址。
@@ -26,101 +40,66 @@ let runtimeConfig: BackendConfig = DEFAULT_CONFIG;
  * - 生产环境：/config.json 中的 baseUrl
  * 业务代码一律直接引用本变量，禁止自行判断环境。
  */
-export let BackendUrl: string = '';
+export let BackendUrl = runtimeConfig.baseUrl;
+export let SkinlibUrl = runtimeConfig.skinlibUrl;
 
-/**
- * 全局皮肤库地址。
- */
-export let SkinlibUrl: string = '';
-
-/**
- * 动态更新皮肤库地址。
- */
 export function setSkinlibUrl(url: string): void {
   SkinlibUrl = url.replace(/[`'"]/g, '').replace(/\/$/, '');
 }
 
-/**
- * 项目启动时调用：一次性判断当前环境并写入 BackendUrl。
- */
 export async function initBackendUrl(): Promise<void> {
-  if (import.meta.env.DEV) {
-    BackendUrl = '';
-    SkinlibUrl = '/skinlib-api';
-    return;
-  }
-  await loadConfig();
-  // 清洗 URL 中的非标准字符（如反引号），防止配置文件格式错误导致 URL 失效。
-  BackendUrl = runtimeConfig.baseUrl.replace(/[`'"]/g, '').replace(/\/$/, '');
-  SkinlibUrl = runtimeConfig.skinlibUrl.replace(/[`'"]/g, '').replace(/\/$/, '');
+  if (import.meta.env.DEV) return;
+  const previous = runtimeConfig;
+  const next = await loadConfig();
+  BackendUrl = next.baseUrl;
+  if (SkinlibUrl === previous.skinlibUrl) SkinlibUrl = next.skinlibUrl;
 }
 
-/**
- * Load the runtime configuration from /config.json (an external file copied
- * verbatim from public/ to the build output, editable without rebuilding).
- * Falls back to the default (same-origin) config if the file is missing or
- * malformed.
- */
 export async function loadConfig(): Promise<BackendConfig> {
   try {
     const configUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/config.json`.replace(/^\/\//, '/');
-    console.log(`[Config] 正在从 ${configUrl} 加载生产环境配置...`);
     const response = await fetch(configUrl, { cache: 'no-cache' });
     if (response.ok) {
-      const data = await response.json() as Partial<BackendConfig>;
-      console.log('[Config] 成功加载配置:', data);
-      if (typeof data.baseUrl === 'string' && data.baseUrl.trim() !== '' &&
-          typeof data.skinlibUrl === 'string' && data.skinlibUrl.trim() !== '') {
-        runtimeConfig = { 
-          baseUrl: data.baseUrl.replace(/[`'"]/g, ''),
-          skinlibUrl: data.skinlibUrl.replace(/[`'"]/g, '')
-        };
-        return runtimeConfig;
-      } else {
-        console.error('[Config] 配置内容格式不正确:', data);
+      const next = normalizeConfig(await response.json());
+      if (next) {
+        runtimeConfig = next;
+        writeCache(CONFIG_KEY, next);
       }
-    } else {
-      console.error(`[Config] 无法获取配置: ${response.status} ${response.statusText}`);
     }
-  } catch (err) {
-    console.error('[Config] 加载配置时发生错误:', err);
-    // Ignore: fall back to the default config below.
+  } catch {
+    // Keep the last working configuration when revalidation fails.
   }
   return runtimeConfig;
 }
 
 export function getRelayUrl(): string {
-  return runtimeConfig.baseUrl.replace(/\/$/, '');
+  return runtimeConfig.baseUrl;
 }
 
-let cachedRealBackendUrl: string | null = null;
+const BACKEND_ADDRESS_KEY = 'armorial-backend-address-v1';
+
+export function getCachedRealBackendUrl(): string {
+  const relayUrl = getRelayUrl();
+  const cached = readCache<{ relayUrl: string; url: string }>(BACKEND_ADDRESS_KEY);
+  return cached?.relayUrl === relayUrl ? cached.url : relayUrl;
+}
 
 export async function getRealBackendUrl(): Promise<string> {
-  if (cachedRealBackendUrl) {
-    return cachedRealBackendUrl;
-  }
-
   const relayUrl = getRelayUrl();
   try {
-    const response = await fetch(`${relayUrl}/status`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-
+    const response = await fetch(`${relayUrl}/status`, { cache: 'no-store' });
     if (response.ok) {
-      const data = await response.json() as MetadataResponse;
-      if (data.backend && data.backend.url) {
-        cachedRealBackendUrl = data.backend.url.replace(/\/$/, '');
-        return cachedRealBackendUrl;
+      const data: MetadataResponse = await response.json();
+      if (typeof data.backend?.url === 'string' && data.backend.url) {
+        const url = data.backend.url.replace(/\/$/, '');
+        if (relayUrl === getRelayUrl()) writeCache(BACKEND_ADDRESS_KEY, { relayUrl, url });
+        return url;
       }
     }
   } catch {
-    // If fetch fails, fall back to relay URL
+    // Keep the last working address while the service is unavailable.
   }
-
-  return relayUrl;
+  return getCachedRealBackendUrl();
 }
 
 export function getApiUrl(endpoint: string): string {
