@@ -29,6 +29,7 @@ export interface SdkNavbarItem {
 export interface SdkDashboardItem {
   key: string; // 服务名
   label: string;
+  path?: string;
   element: ReactNode; // 懒加载的路由内容组件
 }
 

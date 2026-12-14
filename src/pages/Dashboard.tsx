@@ -18,6 +18,7 @@ import Profile from './Profile';
 import AccountSecurity from './AccountSecurity';
 import { sdkDashboardItems } from '../generated/sdk-dashboard';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import SdkContributions from '../components/SdkContributions';
 
 const drawerWidth = 240;
@@ -33,7 +34,22 @@ interface MenuItem {
 export default function PermanentDrawerLeft() {
   useMeta('dash');
   const { t } = useTranslation();
-  const [selectedItem, setSelectedItem] = useState<string | null>('Profile');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedPath = searchParams.get('tab');
+  const requestedTab = sdkDashboardItems.find((item) => item.path === requestedPath);
+  const [activeItem, setActiveItem] = useState('Profile');
+  const selectedItem = requestedTab?.key ?? activeItem;
+
+  function selectItem(id: string) {
+    setActiveItem(id);
+    if (searchParams.has('tab')) {
+      setSearchParams((params) => {
+        const next = new URLSearchParams(params);
+        next.delete('tab');
+        return next;
+      }, { replace: true });
+    }
+  }
 
   // 使用 useMemo 避免每次渲染都重新创建组件实例，配合 display: none 实现真正的“无刷新”切换
   const baseItems: MenuItem[] = useMemo(() => [
@@ -88,7 +104,7 @@ export default function PermanentDrawerLeft() {
               <ListItem disablePadding sx={{ my: 0.25, borderRadius: 999 }}>
                 <ListItemButton
                   selected={selectedItem === item.id}
-                  onClick={() => setSelectedItem(item.id)}
+                  onClick={() => selectItem(item.id)}
                   sx={{
                     minHeight: 48,
                     px: 1.75,
