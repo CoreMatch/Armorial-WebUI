@@ -23,6 +23,18 @@ It brings login, account security, and skin management together with Armorial ec
 - [Armorial Wiki](https://wiki.mcnb.dev/) — ecosystem documentation
 - [Armorial API Contracts](https://github.com/CoreMatch/MC-Contract) — ecosystem API contracts
 
+## Local build
+
+Use Node.js 22 as in this branch's CI.
+
+```sh
+npm ci
+npm run test:run
+npm run build
+```
+
+Vite writes the standalone template to `dist/`. To build with service SDK source packages, follow the [SDK Handler deployment guide](https://wiki.mcnb.dev/deploy/ha-webui-sdkhandler).
+
 ## Scope
 
 This repository is the frontend, not a standalone authentication backend.

@@ -23,6 +23,18 @@ Armorial WebUI 是使用 React/MUI 构建的账号门户，面向自托管 Armor
 - [Armorial Wiki](https://wiki.mcnb.dev/) — 生态文档
 - [Armorial API Contracts](https://github.com/CoreMatch/MC-Contract) — 生态 API 契约
 
+## 本地构建
+
+使用本分支 CI 所用的 Node.js 22。
+
+```sh
+npm ci
+npm run test:run
+npm run build
+```
+
+Vite 将单独构建的前端模板写到 `dist/`。如需注入服务的 SDK 源码包，见 [SDK Handler 部署指南](https://wiki.mcnb.dev/deploy/ha-webui-sdkhandler)。
+
 ## 范围
 
 本仓库是前端，并非独立认证后端。

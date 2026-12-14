@@ -63,7 +63,7 @@ All paths relative to this repository unless noted.
 
 - OAuth2 client id and refresh flow: `src/utils/api.ts:L22-L82 fp=027f9b60 ~ CLIENT_ID const + tryRefreshToken flow`.
 - Login-ticket flow: `src/api/auth.ts:L65-L73 fp=a6667676 ~ export async function getLoginTicket(email: stri`; second-factor selection in
-  `src/pages/Login.tsx:L294-L341 fp=081665de ~ const res = await getLoginTicket(email, password`.
+  `src/pages/Login.tsx:L295-L355 fp=866862e0 ~ const res = await getLoginTicket(email, password`.
 - Cookie session state: `src/utils/cookie.ts:L98-L133 fp=2ea91899 ~ setCookie('user_email', email, {`.
 - Skinlib calls go to `SkinlibUrl` (the apply call goes to the yggdrasil-api
   relay): `src/api/texture.ts:L13-L124 fp=0354e9c0 ~ texture API calls (Skinlib browse/upload/delete + yggdrasil apply)`.
