@@ -140,6 +140,7 @@
     }
   },
   "dashboard": {
+    "menu": "菜单",
     "sidebar": {
       "profile": "资料",
       "security": "账户安全",

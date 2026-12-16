@@ -1,5 +1,6 @@
 import React, { useState, useMemo, Suspense } from 'react';
 import Drawer from '@mui/material/Drawer';
+import IconButton from '@mui/material/IconButton';
 import Toolbar from '@mui/material/Toolbar';
 import List from '@mui/material/List';
 import Typography from '@mui/material/Typography';
@@ -9,8 +10,10 @@ import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import { Box } from "@mui/material";
-import { alpha } from '@mui/material/styles';
+import { alpha, useTheme } from '@mui/material/styles';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import ApiIcon from '@mui/icons-material/Api';
+import MenuIcon from '@mui/icons-material/Menu';
 import { useMeta } from '../hooks/useMeta';
 import PersonIcon from '@mui/icons-material/Person';
 import SecurityIcon from '@mui/icons-material/Security';
@@ -39,6 +42,10 @@ export default function PermanentDrawerLeft() {
   const requestedTab = sdkDashboardItems.find((item) => item.path === requestedPath);
   const [activeItem, setActiveItem] = useState('Profile');
   const selectedItem = requestedTab?.key ?? activeItem;
+  const theme = useTheme();
+  // >=900px keeps the permanent rail; below that the nav collapses into a temporary drawer.
+  const isDesktop = useMediaQuery(theme.breakpoints.up('md'));
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   function selectItem(id: string) {
     setActiveItem(id);
@@ -72,88 +79,128 @@ export default function PermanentDrawerLeft() {
   const allItems: MenuItem[] = useMemo(() => [...baseItems, ...serviceItems], [baseItems, serviceItems]);
   const selected = allItems.find((item) => item.id === selectedItem) ?? null;
 
-  return (
-    <Box sx={{ display: 'flex', gap: 2, minHeight: 'calc(100vh - 64px)' }}>
-      <Drawer
-        sx={{
-          width: drawerWidth,
-          flexShrink: 0,
-          '& .MuiDrawer-paper': {
-            width: drawerWidth,
-            boxSizing: 'border-box',
-            position: 'relative',
-            height: '100%',
-            border: 'none',
-            borderRadius: 0,
-            backgroundColor: 'transparent',
-            boxShadow: 'none',
-            overflow: 'visible',
-          },
-        }}
-        variant="permanent"
-        anchor="left"
-      >
-        <Toolbar sx={{ minHeight: 20 }} />
-        <List sx={{ py: 1, pr: 1.5 }}>
-          {allItems.map((item, index) => (
-            <React.Fragment key={item.id}>
-              {serviceItems.length > 0 && index === baseItems.length && (
-                <Divider sx={{ my: 1.25, mr: 1.5, borderColor: alpha('#1d1b20', 0.08) }} />
-              )}
-              <ListItem disablePadding sx={{ my: 0.25, borderRadius: 999 }}>
-                <ListItemButton
-                  selected={selectedItem === item.id}
-                  onClick={() => selectItem(item.id)}
-                  sx={{
-                    minHeight: 48,
-                    px: 1.75,
-                    borderRadius: 999,
-                    '&.Mui-selected': {
-                      bgcolor: alpha('#6750a4', 0.08),
+  const drawerContent = (
+    <>
+      <Toolbar sx={{ minHeight: 20 }} />
+      <List sx={{ py: 1, pr: 1.5 }}>
+        {allItems.map((item, index) => (
+          <React.Fragment key={item.id}>
+            {serviceItems.length > 0 && index === baseItems.length && (
+              <Divider
+                sx={(theme) => ({
+                  my: 1.25,
+                  mr: 1.5,
+                  borderColor: alpha(theme.palette.text.primary, 0.08),
+                })}
+              />
+            )}
+            <ListItem disablePadding sx={{ my: 0.25, borderRadius: '999px' }}>
+              <ListItemButton
+                selected={selectedItem === item.id}
+                onClick={() => {
+                  selectItem(item.id);
+                  if (!isDesktop) setMobileOpen(false);
+                }}
+                sx={(theme) => ({
+                  minHeight: 48,
+                  px: 1.75,
+                  borderRadius: '999px',
+                  '&.Mui-selected': {
+                    bgcolor: alpha(theme.palette.primary.main, 0.08),
+                    color: 'primary.main',
+                    '& .MuiListItemText-primary': {
+                      fontWeight: 600,
+                    },
+                    '& .MuiListItemIcon-root': {
                       color: 'primary.main',
-                      '& .MuiListItemText-primary': {
-                        fontWeight: 600,
-                      },
-                      '& .MuiListItemIcon-root': {
-                        color: 'primary.main',
-                      },
-                      '&:hover': {
-                        bgcolor: alpha('#6750a4', 0.12),
-                      },
                     },
                     '&:hover': {
-                      bgcolor: alpha('#6750a4', 0.05),
+                      bgcolor: alpha(theme.palette.primary.main, 0.12),
+                    },
+                  },
+                  '&:hover': {
+                    bgcolor: alpha(theme.palette.primary.main, 0.05),
+                  },
+                })}
+              >
+                <ListItemIcon sx={{ minWidth: 40, color: 'text.secondary' }}>
+                  {item.icon}
+                </ListItemIcon>
+                <ListItemText
+                  primary={item.label}
+                  slotProps={{
+                    primary: {
+                      variant: 'body2',
                     },
                   }}
-                >
-                  <ListItemIcon sx={{ minWidth: 40, color: 'text.secondary' }}>
-                    {item.icon}
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={item.label}
-                    slotProps={{
-                      primary: {
-                        variant: 'body2',
-                      },
-                    }}
-                  />
-                </ListItemButton>
-              </ListItem>
-            </React.Fragment>
-          ))}
-        </List>
-        <Box sx={{ pr: 1.5 }}>
-          <SdkContributions surface="dashboard.navigation" />
-        </Box>
+                />
+              </ListItemButton>
+            </ListItem>
+          </React.Fragment>
+        ))}
+      </List>
+      <Box sx={{ pr: 1.5 }}>
+        <SdkContributions surface="dashboard.navigation" />
+      </Box>
+    </>
+  );
+
+  return (
+    <Box sx={{ display: 'flex', gap: { xs: 0, md: 2 }, minHeight: 'calc(100vh - 64px)' }}>
+      <Drawer
+        variant={isDesktop ? 'permanent' : 'temporary'}
+        open={isDesktop || mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        anchor="left"
+        sx={
+          isDesktop
+            ? {
+                width: drawerWidth,
+                flexShrink: 0,
+                '& .MuiDrawer-paper': {
+                  width: drawerWidth,
+                  boxSizing: 'border-box',
+                  position: 'relative',
+                  height: '100%',
+                  border: 'none',
+                  borderRadius: 0,
+                  backgroundColor: 'transparent',
+                  boxShadow: 'none',
+                  overflow: 'visible',
+                },
+              }
+            : {
+                '& .MuiDrawer-paper': {
+                  width: drawerWidth,
+                  boxSizing: 'border-box',
+                  borderRadius: 0,
+                  backgroundColor: 'background.paper',
+                  boxShadow: '0 1px 3px rgba(0, 0, 0, 0.12)',
+                  pl: 1.5,
+                  py: 1,
+                },
+              }
+        }
+      >
+        {drawerContent}
       </Drawer>
       <Box
         component="main"
-        sx={{ flexGrow: 1, minWidth: 0, p: 3 }}
+        sx={{ flexGrow: 1, minWidth: 0, p: { xs: 2, md: 3 } }}
       >
-        <Typography variant="h5" sx={{ marginBottom: 2 }}>
-          {selected?.label}
-        </Typography>
-        
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, marginBottom: 2 }}>
+          {!isDesktop && (
+            <IconButton
+              aria-label={t('dashboard.menu')}
+              onClick={() => setMobileOpen(true)}
+              sx={{ width: 44, height: 44, borderRadius: '999px', color: 'text.secondary' }}
+            >
+              <MenuIcon />
+            </IconButton>
+          )}
+          <Typography variant="h5">{selected?.label}</Typography>
+        </Box>
+
         <Suspense fallback={null}>
           {selected && (
             <Box key={selected.id}>

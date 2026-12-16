@@ -140,6 +140,7 @@
     }
   },
   "dashboard": {
+    "menu": "Menu",
     "sidebar": {
       "profile": "Profile",
       "security": "Security",
