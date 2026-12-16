@@ -80,6 +80,8 @@ export default function Navbar() {
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 2,
+          flexWrap: { xs: 'wrap', sm: 'nowrap' },
+          rowGap: { xs: '8px', sm: 0 },
         })}
       >
         <Box
@@ -182,10 +184,22 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <Button variant="text" color="inherit" component={Link} to="/login">
+              <Button
+                variant="text"
+                color="inherit"
+                component={Link}
+                to="/login"
+                sx={{ minHeight: { xs: 36, sm: 44 }, paddingInline: { xs: '12px', sm: '20px' }, fontSize: { xs: 14, sm: 16 } }}
+              >
                 {t('navbar.login')}
               </Button>
-              <Button variant="contained" color="primary" component={Link} to="/register">
+              <Button
+                variant="contained"
+                color="primary"
+                component={Link}
+                to="/register"
+                sx={{ minHeight: { xs: 36, sm: 44 }, paddingInline: { xs: '12px', sm: '20px' }, fontSize: { xs: 14, sm: 16 } }}
+              >
                 {t('navbar.register')}
               </Button>
             </>
