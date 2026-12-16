@@ -39,7 +39,6 @@ const isViteInternal = (path: string) => {
   if (p.startsWith('/__')) return true // /__vite, /__open-in-editor, ...
   // Known static public assets.
   if (p === '/favicon' || p === '/favicon.ico' || p.startsWith('/favicon.')) return true
-  if (p === '/logo.svg') return true
   if (p === '/revolution.png') return true
   // Anything else with a file extension is treated as a static asset
   // and handled by Vite (e.g. /assets/index.js).

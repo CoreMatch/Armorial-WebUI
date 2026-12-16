@@ -16,7 +16,7 @@
   },
   "navbar": {
     "login": "登录",
-    "register": "注册",
+    "register": "创建账号",
     "dashboard": "控制台",
     "debug": "调试",
     "skinlib": "材质库",
@@ -24,13 +24,12 @@
     "language": "语言",
     "languageSaveFailed": "无法保存账号语言，请重试。",
     "languageZh": "简体中文",
-    "languageEn": "English",
-    "tagline": "统一身份中枢"
+    "languageEn": "English"
   },
   "home": {
     "badge": "Identity Hub",
     "title": "进入 <1>Armorial</1> 身份中枢",
-    "description": "为 <2>RevolutionMC</2> 打造的统一认证入口，将账号、安全验证、皮肤资产与多服务接入整合在同一个门户中。",
+    "description": "一个账号通行 <2>RevolutionMC</2>：一次登录，即可管理个人资料、安全设置、通行密钥与玩家资产。",
     "primaryActionGuest": "开始登录",
     "primaryActionAuth": "打开控制台",
     "pillSecurity": "Passkey / TOTP",
@@ -43,8 +42,7 @@
     "panelStatus": "身份状态",
     "panelStatusValue": "在线并可验证",
     "panelServices": "接入能力",
-    "panelServicesValue": "Yggdrasil / 微服务 SDK",
-    "panelFootnote": "一个更像社区身份入口，而不是默认后台模板的认证中心。"
+    "panelServicesValue": "Yggdrasil / 微服务 SDK"
   },
   "login": {
     "title": "登录",

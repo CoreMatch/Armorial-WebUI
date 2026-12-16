@@ -409,7 +409,7 @@ export default function Login() {
   const showSecondFactorSelector = awaitingSecondFactor && secondFactorOptions.length > 1;
 
   return (
-    <Box sx={{ maxWidth: 480 }}>
+    <Box sx={{ maxWidth: 440 }}>
       <Typography variant="h4" gutterBottom>
         {t('login.title')}
       </Typography>

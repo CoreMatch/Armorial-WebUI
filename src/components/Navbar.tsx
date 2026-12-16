@@ -3,7 +3,6 @@ import { Avatar, Box, Button, IconButton, Menu, MenuItem, Stack, Typography } fr
 import { alpha } from '@mui/material/styles';
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from 'react-i18next';
-import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
 import CheckroomOutlinedIcon from '@mui/icons-material/CheckroomOutlined';
 import LanguageSwitcher from './LanguageSwitcher';
@@ -61,58 +60,53 @@ export default function Navbar() {
         position: 'sticky',
         top: 0,
         zIndex: 30,
-        px: { xs: 1.5, md: 2.5 },
-        pt: 2,
+        px: { xs: 1.5, sm: 2.5 },
+        pt: { xs: 1.5, sm: 2 },
         pb: 1.5,
       }}
     >
       <Box
-        sx={{
+        sx={(theme) => ({
           maxWidth: 1280,
           mx: 'auto',
           px: { xs: 2, md: 2.5 },
           py: 1.25,
-          borderRadius: 4,
-          border: `1px solid ${alpha('#cac4d0', 0.9)}`,
-          backgroundColor: '#fffbfe',
+          minHeight: { xs: 56, sm: 64 },
+          borderRadius: '999px',
+          border: `1px solid ${alpha(theme.palette.divider, 0.9)}`,
+          backgroundColor: theme.palette.background.paper,
           boxShadow: `0 1px 3px ${alpha('#000000', 0.12)}`,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 2,
-        }}
+        })}
       >
         <Box
           component={Link}
           to="/"
+          aria-label="Armorial"
           sx={{
             display: 'flex',
             alignItems: 'center',
-            gap: 1.5,
+            gap: 2,
             color: 'inherit',
             minWidth: 0,
+            minHeight: 44,
           }}
         >
           <Box
-            sx={{
-              width: 42,
-              height: 42,
-              borderRadius: 2.5,
-              display: 'grid',
-              placeItems: 'center',
-              backgroundColor: alpha('#6750a4', 0.08),
-            }}
+            component="img"
+            src="/brand/armorial-symbol-primary-color.svg"
+            alt=""
+            sx={{ width: 40, height: 40, flexShrink: 0 }}
+          />
+          <Typography
+            variant="h6"
+            sx={{ lineHeight: 1.05, fontWeight: 800, display: { xs: 'none', sm: 'block' } }}
           >
-            <ShieldOutlinedIcon sx={{ color: 'primary.main' }} />
-          </Box>
-          <Box sx={{ minWidth: 0 }}>
-            <Typography variant="h6" sx={{ lineHeight: 1.05, fontWeight: 800 }}>
-              Armorial
-            </Typography>
-            <Typography variant="caption" color="text.secondary" sx={{ display: { xs: 'none', sm: 'block' } }}>
-              {t('navbar.tagline')}
-            </Typography>
-          </Box>
+            Armorial
+          </Typography>
         </Box>
 
         <Stack direction="row" spacing={1} alignItems="center" sx={{ flexShrink: 0 }}>
@@ -146,7 +140,7 @@ export default function Navbar() {
                     width: 36,
                     height: 36,
                     bgcolor: 'primary.main',
-                    color: '#ffffff',
+                    color: 'primary.contrastText',
                     fontWeight: 800,
                   }}
                 >

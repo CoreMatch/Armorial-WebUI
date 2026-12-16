@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="public/logo.svg" alt="Armorial" width="160">
+  <img src="public/brand/armorial-symbol-primary-color.svg" alt="Armorial" width="160">
   <h1>Armorial WebUI</h1>
   <p><strong>账号、安全与皮肤，尽在一个双语门户。</strong></p>
   <p><a href="./README.md">English</a></p>

@@ -1,5 +1,4 @@
 import Box from '@mui/material/Box';
-import { alpha } from '@mui/material/styles';
 import Navbar from "./Navbar";
 import { Suspense, useEffect, useSyncExternalStore } from 'react';
 import { ACCOUNT_CACHE_KEY, ACCOUNT_SESSION_EVENT } from '../utils/accountCache';
@@ -27,15 +26,6 @@ export default function Layout() {
 
   return (
     <Box sx={{ minHeight: '100vh', position: 'relative' }}>
-      <Box
-        aria-hidden
-        sx={{
-          position: 'fixed',
-          inset: 0,
-          pointerEvents: 'none',
-          background: `linear-gradient(180deg, ${alpha('#6750a4', 0.05)} 0px, transparent 240px)`,
-        }}
-      />
       <Box sx={{ position: 'relative', zIndex: 1 }}>
         <Navbar />
         <Box

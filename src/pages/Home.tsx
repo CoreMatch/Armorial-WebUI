@@ -1,6 +1,7 @@
-import { Box, Typography } from "@mui/material";
+import { Box, Button, Stack, Typography } from "@mui/material";
 import { Trans } from 'react-i18next';
 import { useTranslation } from 'react-i18next';
+import { Link as RouterLink } from 'react-router-dom';
 import { useMeta } from '../hooks/useMeta';
 
 export default function Home() {
@@ -64,17 +65,14 @@ export default function Home() {
             />
           </Typography>
 
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{
-              maxWidth: 620,
-              lineHeight: 1.8,
-              letterSpacing: '0.01em',
-            }}
-          >
-            {t('home.panelFootnote')}
-          </Typography>
+          <Stack direction="row" spacing={2} alignItems="center">
+            <Button variant="contained" color="primary" component={RouterLink} to="/register" size="large">
+              {t('navbar.register')}
+            </Button>
+            <Button variant="text" color="primary" component={RouterLink} to="/login" size="large">
+              {t('navbar.login')}
+            </Button>
+          </Stack>
         </Box>
       </Box>
     </Box>

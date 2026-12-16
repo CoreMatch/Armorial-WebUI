@@ -15,8 +15,8 @@
     "unavailable": "This option is temporarily unavailable"
   },
   "navbar": {
-    "login": "Login",
-    "register": "Register",
+    "login": "Sign in",
+    "register": "Create account",
     "dashboard": "Dashboard",
     "debug": "Debug",
     "skinlib": "Skin Library",
@@ -24,13 +24,12 @@
     "language": "Language",
     "languageSaveFailed": "Could not save your account language. Try again.",
     "languageZh": "简体中文",
-    "languageEn": "English",
-    "tagline": "Unified Identity Hub"
+    "languageEn": "English"
   },
   "home": {
     "badge": "Identity Hub",
     "title": "Enter the <1>Armorial</1> Identity Network",
-    "description": "A unified authentication portal for <2>RevolutionMC</2>, bringing account access, security verification, player assets, and multi-service entry into one place.",
+    "description": "One account for <2>RevolutionMC</2> — sign in once to manage your profile, security, passkeys, and player assets across services.",
     "primaryActionGuest": "Sign In",
     "primaryActionAuth": "Open Dashboard",
     "pillSecurity": "Passkey / TOTP",
@@ -43,8 +42,7 @@
     "panelStatus": "Identity Status",
     "panelStatusValue": "Online and verification-ready",
     "panelServices": "Integrated Services",
-    "panelServicesValue": "Yggdrasil / Service SDK",
-    "panelFootnote": "Built to feel like a community identity gateway, not a default admin template."
+    "panelServicesValue": "Yggdrasil / Service SDK"
   },
   "login": {
     "title": "Login",
