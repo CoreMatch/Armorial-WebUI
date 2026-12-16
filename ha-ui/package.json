@@ -1,0 +1,42 @@
+{
+  "name": "@ha/ui",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared design system for HA clients. Desktop (default entry): dark-only, hard-edged competitive styling, Tailwind v4 tokens + Radix primitives. Web family (opt-in ./web.css + ./web): light/dark scoped roles per WEB-FAMILY-SPEC. Consumed as source via file: link.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./src/styles/tokens.css",
+    "./web.css": "./src/styles/web.css",
+    "./web": "./src/web/theme.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "generate:web": "node scripts/generate-web.mjs"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@radix-ui/react-collapsible": "^1.1.12",
+    "@radix-ui/react-dialog": "^1.1.15",
+    "@radix-ui/react-dropdown-menu": "^2.1.16",
+    "@radix-ui/react-progress": "^1.1.8",
+    "@radix-ui/react-select": "^2.4.1",
+    "lucide-react": "^0.545.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "typescript": "^5.5.0"
+  }
+}
