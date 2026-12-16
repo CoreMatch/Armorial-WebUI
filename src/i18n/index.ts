@@ -13,6 +13,13 @@ export const LANGUAGE_LABELS: Record<SupportedLanguage, string> = {
   en: 'English',
 };
 
+// 同步 <html lang>，供 theme.ts 的中文行高/字距规则（html[lang|="zh"]）生效。
+// 必须在 init 之前注册：内联 resources 时 init 同步完成并触发 languageChanged。
+const syncHtmlLang = (lng: string) => {
+  document.documentElement.lang = lng;
+};
+i18n.on('languageChanged', syncHtmlLang);
+
 void i18n
   .use(LanguageDetector)
   .use(initReactI18next)

@@ -42,9 +42,9 @@ export default function Home() {
           </Typography>
 
           <Typography
-            variant="h6"
+            variant="body1"
             color="text.secondary"
-            sx={{ maxWidth: 700, fontWeight: 400, lineHeight: 1.75, mb: 3.5 }}
+            sx={{ maxWidth: 700, fontSize: 20, fontWeight: 400, lineHeight: '32px', mb: 3.5 }}
           >
             <Trans
               i18nKey="home.description"

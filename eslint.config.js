@@ -6,7 +6,8 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  // ha-ui 是 vendored 上游副本（file: 依赖），在其自有仓库校验，不按本应用规则 lint。
+  globalIgnores(['dist', 'ha-ui']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
