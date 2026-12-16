@@ -185,7 +185,7 @@ export default function PermanentDrawerLeft() {
         {drawerContent}
       </Drawer>
       <Box
-        component="main"
+        component="section"
         sx={{ flexGrow: 1, minWidth: 0, p: { xs: 2, md: 3 } }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, marginBottom: 2 }}>
