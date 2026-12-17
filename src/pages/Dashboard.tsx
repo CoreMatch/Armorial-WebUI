@@ -198,7 +198,7 @@ export default function PermanentDrawerLeft() {
               <MenuIcon />
             </IconButton>
           )}
-          <Typography variant="h5">{selected?.label}</Typography>
+          <Typography component="h1" variant="h5">{selected?.label}</Typography>
         </Box>
 
         <Suspense fallback={null}>
