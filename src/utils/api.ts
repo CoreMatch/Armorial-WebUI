@@ -73,7 +73,7 @@ async function tryRefreshToken(): Promise<string> {
 function redirectToLogin(): void {
   clearAuthCookies();
   if (window.location.pathname !== '/login') {
-    window.location.href = '/login' + (window.location.pathname === '/vicar' ? window.location.hash : '');
+    window.location.href = '/login' + (['/vicar', '/desktop'].includes(window.location.pathname) ? window.location.hash : '');
   }
 }
 

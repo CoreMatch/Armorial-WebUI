@@ -1,4 +1,12 @@
 {
+  "desktop": {
+    "title": "Sign in to SamuelClient?",
+    "scope": "Allow SamuelClient to use {{email}} to manage your Minecraft and Rusted Warfare profiles, start games and sign in to MatchCore Arena.",
+    "notice": "Approve only if you started this sign-in on this device. SamuelClient saves your session in its local data folder.",
+    "invalid": "The request is invalid or expired. Start sign-in again in SamuelClient.",
+    "cancel": "Cancel",
+    "allow": "Allow"
+  },
   "common": {
     "loading": "Loading...",
     "pleaseWait": "Please wait...",

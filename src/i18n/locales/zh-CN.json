@@ -1,4 +1,12 @@
 {
+  "desktop": {
+    "title": "登录 SamuelClient？",
+    "scope": "允许 SamuelClient 使用 {{email}} 管理 Minecraft 和铁锈战争角色、启动游戏并登录 MatchCore Arena。",
+    "notice": "请仅在你刚刚从本机启动器发起登录时授权。SamuelClient 会将登录凭据保存在本地数据目录。",
+    "invalid": "请求无效或已过期，请从 SamuelClient 重新发起登录。",
+    "cancel": "取消",
+    "allow": "允许"
+  },
   "common": {
     "loading": "加载中...",
     "pleaseWait": "请稍候...",
