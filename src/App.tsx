@@ -8,6 +8,7 @@ const Skinlib = lazy(() => import('./pages/Skinlib'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const DashboardDebug = lazy(() => import('./pages/DashboardDebug'));
 const DesktopAuthorization = lazy(() => import('./pages/DesktopAuthorization'));
+const ExternalAuthReturn = lazy(() => import('./pages/ExternalAuthReturn'));
 const Login = lazy(() => import('./pages/Login'));
 const Register = lazy(() => import('./pages/Register'));
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
@@ -24,6 +25,7 @@ export default function App() {
             <Route path="dash" element={<Dashboard />} />
             <Route path="dashdebug" element={<DashboardDebug />} />
             <Route path="desktop" element={<DesktopAuthorization />} />
+            <Route path="external-auth/return" element={<ExternalAuthReturn />} />
             <Route path="login" element={<Login />} />
             <Route path="register" element={<Register />} />
             <Route path="forgot-password" element={<ForgotPassword />} />

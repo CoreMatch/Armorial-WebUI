@@ -1,8 +1,36 @@
 {
+  "externalAuth": {
+    "continueWith": "Continue with {{provider}}",
+    "orUsePassword": "or use your Armorial password",
+    "finishRegistration": "{{provider}} has verified your identity. Complete the form to create your Armorial account.",
+    "signInToLink": "Sign in to the Armorial account you want to link with {{provider}}.",
+    "linkExisting": "Link an existing Armorial account",
+    "confirmTitle": "Link your external account",
+    "confirmAccount": "Link your {{provider}} identity to {{account}}?",
+    "link": "Confirm link",
+    "cancel": "Cancel and go back",
+    "backToLogin": "Back to Armorial sign-in",
+    "canceled": "External sign-in was canceled.",
+    "errors": {
+      "unavailable": "This sign-in provider is currently unavailable. You can still sign in with Armorial.",
+      "invalid": "Start external sign-in again in this tab.",
+      "expired": "Your external sign-in has expired. Start again.",
+      "retry": "This sign-in could not be continued. Start a new sign-in.",
+      "conflict": "This identity cannot be used for the selected account.",
+      "reauthenticate": "Sign in to your Armorial account again to confirm the link.",
+      "emailTaken": "This email is already registered. Sign in to your existing account to link it.",
+      "usernameTaken": "That username is already in use.",
+      "captcha": "Refresh the verification code and try again.",
+      "rateLimited": "Too many attempts. Wait a minute and try again.",
+      "network": "Armorial could not complete external sign-in. Try again."
+    }
+  },
   "desktop": {
     "title": "Sign in to SamuelClient?",
     "scope": "Allow SamuelClient to use {{email}} to manage your Minecraft and Rusted Warfare profiles, start games and sign in to MatchCore Arena.",
     "notice": "Approve only if you started this sign-in on this device. SamuelClient saves your session in its local data folder.",
+    "signInAgain": "Sign in again",
+    "externalUnsupported": "Sign in with an Armorial password or Passkey to continue in SamuelClient.",
     "invalid": "The request is invalid or expired. Start sign-in again in SamuelClient.",
     "cancel": "Cancel",
     "allow": "Allow"

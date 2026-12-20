@@ -16,6 +16,9 @@ import {
   verifyEmail2fa,
   verifyRecoveryKey,
 } from '../api/auth';
+import ExternalAuthProviders from '../components/ExternalAuthProviders';
+import type { ExternalLoginResult } from '../api/externalAuth';
+import { externalReturnPath, loadExternalFlow } from '../utils/externalAuth';
 import { completeLogin } from '../utils/auth';
 import { useMeta } from '../hooks/useMeta';
 import { authenticateWithWebAuthn, isWebAuthnSupported } from '../utils/webauthn';
@@ -26,7 +29,13 @@ import {
   type VerificationMethodOption,
 } from '../utils/verificationMethod';
 
-export default function Login() {
+interface ExternalFactorLogin {
+  data: Extract<ExternalLoginResult, { outcome: 'factor_required' }>;
+  remember: boolean;
+  onSuccess: (access: string, refresh: string) => Promise<void>;
+}
+
+export default function Login({ externalFactor }: { externalFactor?: ExternalFactorLogin }) {
   useMeta('login');
   const { t } = useTranslation();
   const location = useLocation();
@@ -37,13 +46,13 @@ export default function Login() {
   const [recoveryKey, setRecoveryKey] = useState('');
   const [selectedSecondFactor, setSelectedSecondFactor] = useState<VerificationMethodKey | null>(null);
   const [secondFactorDialogOpen, setSecondFactorDialogOpen] = useState(false);
-  const [totpAvailable, setTotpAvailable] = useState(false);
-  const [emailAvailable, setEmailAvailable] = useState(false);
-  const [recoveryKeyAvailable, setRecoveryKeyAvailable] = useState(false);
-  const [webauthnAvailable, setWebauthnAvailable] = useState(false);
-  const [loginTicket, setLoginTicketVal] = useState('');
+  const [totpAvailable, setTotpAvailable] = useState(Boolean(externalFactor?.data.totp_required));
+  const [emailAvailable, setEmailAvailable] = useState(Boolean(externalFactor?.data.email_required));
+  const [recoveryKeyAvailable, setRecoveryKeyAvailable] = useState(Boolean(externalFactor?.data.recovery_key_required));
+  const [webauthnAvailable, setWebauthnAvailable] = useState(Boolean(externalFactor?.data.webauthn_required));
+  const [loginTicket, setLoginTicketVal] = useState(externalFactor?.data.login_ticket ?? '');
   const [error, setError] = useState<string | null>(null);
-  const [remember, setRemember] = useState(true);
+  const [remember, setRemember] = useState(externalFactor?.remember ?? true);
   const [loading, setLoading] = useState(false);
   const [sendingEmail, setSendingEmail] = useState(false);
   const [emailCodeSent, setEmailCodeSent] = useState(false);
@@ -51,6 +60,9 @@ export default function Login() {
   const [success, setSuccess] = useState(false);
   const navigate = useNavigate();
   const webauthnSupported = isWebAuthnSupported();
+
+  const linkFlowId = (location.state as { externalLinkFlow?: string } | null)?.externalLinkFlow;
+  const linkFlow = linkFlowId ? loadExternalFlow(linkFlowId) : undefined;
 
   // If navigated from Register with a login_ticket (TOTP required after auto-register),
   // automatically enter TOTP mode.
@@ -400,9 +412,19 @@ export default function Login() {
   }
 
   function handleLoginSuccess(accessToken: string, refreshToken: string, uid: string, rememberMe: boolean) {
+    if (externalFactor) {
+      setSuccess(true);
+      void externalFactor.onSuccess(accessToken, refreshToken).catch(() => {
+        setError(t('externalAuth.errors.retry'));
+        setLoading(false);
+        setSuccess(false);
+      });
+      return;
+    }
     completeLogin(accessToken, refreshToken, uid, email, rememberMe);
     setSuccess(true);
-    setTimeout(() => navigate(loginDestination(location.hash)), 700);
+    const destination = linkFlow ? externalReturnPath(linkFlow.id, true) : loginDestination(location.hash);
+    setTimeout(() => navigate(destination), 700);
   }
 
   const awaitingSecondFactor = Boolean(loginTicket) && (totpAvailable || webauthnAvailable || emailAvailable || recoveryKeyAvailable);
@@ -426,6 +448,10 @@ export default function Login() {
         </Alert>
       ) : (
         <Stack spacing={2}>
+          {linkFlow && <Alert severity="info">{t('externalAuth.signInToLink', { provider: linkFlow.providerLabel })}</Alert>}
+          {!externalFactor && !linkFlow && !awaitingSecondFactor && (
+            <ExternalAuthProviders entrypoint="login" remember={remember} returnHash={location.hash} />
+          )}
           <form onSubmit={handleSubmit}>
             {!awaitingSecondFactor ? (
               <>

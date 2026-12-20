@@ -9,6 +9,9 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Captcha, { type CaptchaRef } from '../components/Captcha';
+import ExternalAuthProviders from '../components/ExternalAuthProviders';
+import { externalErrorKey } from '../utils/externalAuth';
+import type { ApiResponse } from '../utils/api';
 import SdkContributions from '../components/SdkContributions';
 import { validateEmail } from '../utils/email';
 import { register } from '../api/register';
@@ -17,7 +20,11 @@ import { completeLogin } from '../utils/auth';
 import type { RegisterRequest } from '../types/register';
 import { useMeta } from '../hooks/useMeta';
 
-export default function Register() {
+interface RegisterProps {
+  externalSubmit?: (fields: Omit<RegisterRequest, 'password2'>) => Promise<ApiResponse>;
+}
+
+export default function Register({ externalSubmit }: RegisterProps) {
   useMeta('register');
   const { t } = useTranslation();
   const [formData, setFormData] = useState<RegisterRequest>({
@@ -112,6 +119,17 @@ export default function Register() {
         }
       }
 
+      if (externalSubmit) {
+        const outcome = await externalSubmit(registerData);
+        if (!outcome.success) {
+          setError(t(externalErrorKey(outcome.code)));
+          setCaptchaError(outcome.code === 'captcha_invalid');
+          await captchaRef.current?.refresh();
+          setCaptchaCode('');
+        }
+        return;
+      }
+
       const result = await register(registerData);
 
       if (result.success === true) {
@@ -183,10 +201,12 @@ export default function Register() {
         <Alert severity="success">{t('register.successRedirecting')}</Alert>
       ) : (
         <>
-          <SdkContributions
-            surface="register.providers"
-            dividerLabel={t('register.orContinueWith')}
-          />
+          {!externalSubmit && (
+            <>
+              <ExternalAuthProviders entrypoint="register" />
+              <SdkContributions surface="register.providers" dividerLabel={t('register.orContinueWith')} />
+            </>
+          )}
           <form onSubmit={handleSubmit}>
           <TextField
             label={t('register.emailLabel')}

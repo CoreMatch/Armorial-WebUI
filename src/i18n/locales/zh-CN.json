@@ -1,8 +1,36 @@
 {
+  "externalAuth": {
+    "continueWith": "使用 {{provider}} 继续",
+    "orUsePassword": "或使用 Armorial 密码",
+    "finishRegistration": "{{provider}} 已验证你的身份。请填写表单创建 Armorial 账户。",
+    "signInToLink": "请登录你要与 {{provider}} 关联的 Armorial 账户。",
+    "linkExisting": "关联已有 Armorial 账户",
+    "confirmTitle": "关联外部账户",
+    "confirmAccount": "将你的 {{provider}} 身份与 {{account}} 关联？",
+    "link": "确认关联",
+    "cancel": "取消并返回",
+    "backToLogin": "返回 Armorial 登录",
+    "canceled": "已取消外部登录。",
+    "errors": {
+      "unavailable": "该登录服务暂不可用。你仍可使用 Armorial 登录。",
+      "invalid": "请在当前标签页重新发起外部登录。",
+      "expired": "外部登录已过期，请重新发起。",
+      "retry": "无法继续这次登录。请重新发起登录。",
+      "conflict": "该身份无法用于当前账户。",
+      "reauthenticate": "请重新登录 Armorial 账户后确认关联。",
+      "emailTaken": "该邮箱已注册。请登录已有账户后关联。",
+      "usernameTaken": "该用户名已被使用。",
+      "captcha": "请刷新验证码后重试。",
+      "rateLimited": "尝试次数过多，请稍等一分钟后重试。",
+      "network": "Armorial 未能完成外部登录，请重试。"
+    }
+  },
   "desktop": {
     "title": "登录 SamuelClient？",
     "scope": "允许 SamuelClient 使用 {{email}} 管理 Minecraft 和铁锈战争角色、启动游戏并登录 MatchCore Arena。",
     "notice": "请仅在你刚刚从本机启动器发起登录时授权。SamuelClient 会将登录凭据保存在本地数据目录。",
+    "signInAgain": "重新登录",
+    "externalUnsupported": "请使用 Armorial 密码或通行密钥登录，再继续授权 SamuelClient。",
     "invalid": "请求无效或已过期，请从 SamuelClient 重新发起登录。",
     "cancel": "取消",
     "allow": "允许"
